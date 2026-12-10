@@ -151,6 +151,7 @@ async function main() {
 
   fs.copyFileSync(path.join(ROOT, 'public', 'app.js'), path.join(OUT, 'app.js'));
   fs.copyFileSync(path.join(ROOT, 'public', 'styles.css'), path.join(OUT, 'styles.css'));
+  fs.copyFileSync(path.join(ROOT, 'public', 'apple-touch-icon.png'), path.join(OUT, 'apple-touch-icon.png'));
 
   // Hashed after writing, so the URL only moves when the file really did.
   const stamp = (f) => crypto.createHash('sha256').update(fs.readFileSync(path.join(OUT, f))).digest('hex').slice(0, 8);
