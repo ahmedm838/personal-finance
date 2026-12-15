@@ -672,13 +672,12 @@ function sideTable(title, groups, total) {
 }
 
 /**
- * How old the rate is matters: the CBE publishes around midday Cairo time
- * and the mirror follows some hours later, so a morning visit sees the
- * previous working day's figure.
+ * How old the rate is matters: the feed publishes once a day, so the note
+ * says which day's figure the holdings are valued at.
  */
 function rateNote(d) {
   if (d.rateOverridden) {
-    return 'USD and EUR holdings are valued at the rates typed into Settings, not the CBE feed.';
+    return 'USD and EUR holdings are valued at the rates typed into Settings, not the live feed.';
   }
   if (!d.rateIsLive) {
     return 'No rates available, so foreign holdings cannot be valued. Type a rate into Settings, or run the rate fetch.';
@@ -690,7 +689,7 @@ function rateNote(d) {
   else if (age === 1) when = ' — yesterday';
   else if (age > 1) when = ` — ${age} days ago`;
 
-  const base = `USD and EUR holdings are valued at the CBE sell rate for ${asDate(d.rateDate)}${when}.`;
+  const base = `USD and EUR holdings are valued at the market mid-rate for ${asDate(d.rateDate)}${when}, the same rate as the Live Prices tab.`;
   return d.rateAttribution ? `${base} Rates via ${d.rateAttribution}.` : base;
 }
 
@@ -823,7 +822,8 @@ async function liveFx() {
       for (const [c] of FX_CODES) {
         const v = Number((body.egp || {})[c]);
         if (!(v > 0)) throw new Error(`no ${c}`);
-        rates[c] = 1 / v;
+        // Rounded as the balance sheet rounds, so both show the same figure.
+        rates[c] = Number((1 / v).toFixed(4));
       }
       if (rates.usd < 5 || rates.usd > 500) throw new Error('implausible USD rate');
       return { date: body.date, rates, source: 'Market mid-rate (fawazahmed0/exchange-api)' };
@@ -1092,7 +1092,8 @@ function showLogin() {
 
 async function start() {
   state = await api('GET', '/api/data');
-  activeTab = activeTab || state.tabs[0].id;
+  // Every sign-in lands on the first tab, Live Prices.
+  activeTab = state.tabs[0].id;
   $('#login').hidden = true;
   $('#app').hidden = false;
   render({ toTop: true });

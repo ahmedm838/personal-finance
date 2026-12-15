@@ -363,8 +363,9 @@ const tables = {
  * chart of accounts — deposits and investments are presented as current assets.
  */
 
-/** Page tabs. The first one is the landing page. */
+/** Page tabs. The first one is the landing page, opened on every sign-in. */
 const tabs = [
+  { id: 'prices', label: 'Live Prices', view: 'prices', tables: [] },
   { id: 'balance-sheet', label: 'Balance Sheet', view: 'balance', tables: ['Capital'] },
   { id: 'assets-liabilities', label: 'Assets & Liabilities', tables: ['Entries', 'Accounts'] },
   { id: 'expenses', label: 'Expenses', tables: ['Expenses', 'Bills', 'AnnualFees'] },
@@ -375,7 +376,6 @@ const tabs = [
   { id: 'distances', label: 'Distances', tables: ['DrivingMonthly', 'Distances'] },
   { id: 'devices', label: 'Devices', tables: ['Furniture'] },
   { id: 'macro', label: '2014-2026', tables: ['Macro'] },
-  { id: 'prices', label: 'Live Prices', view: 'prices', tables: [] },
   { id: 'settings', label: 'Settings', tables: ['Settings'] },
 ];
 
@@ -566,7 +566,7 @@ function compute(db, rates) {
   const today = new Date().toISOString().slice(0, 10);
 
   // A rate typed into Settings wins outright: it is there for the hours when
-  // the CBE has published a figure the mirror has not picked up yet. Blank
+  // the feed is behind or a different rate is wanted. Blank
   // falls through to the feed, which is the normal case.
   const live = rates && Number.isFinite(rates.usd) && Number.isFinite(rates.eur) ? rates : null;
   const overridden = Boolean(s.usd_rate_override && s.eur_rate_override);
@@ -912,10 +912,14 @@ const CACHE_KEY = 'personal-finance:cache';
 const PASSWORD = '9987';
 // A slow rate mirror should not hold the whole page; rates.json covers it.
 const RATE_TIMEOUT = 4000;
-// The CBE's own page refuses automated requests; this is an open mirror of
-// the same published table, no key needed.
-const RATE_FEED = 'https://raw.githubusercontent.com/AllRates-Today/central-bank-exchange-rates/main/data/cbe/latest.json';
-const RATE_ATTRIBUTION = 'AllRatesToday (CC BY-NC 4.0)';
+// The same feed the Live Prices tab reads, so the balance sheet and that tab
+// always show one rate. jsDelivr first, the project's own mirror second.
+const RATE_FEEDS = [
+  'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/egp.json',
+  'https://latest.currency-api.pages.dev/v1/currencies/egp.json',
+];
+const RATE_SOURCE = 'Market mid-rate';
+const RATE_ATTRIBUTION = 'fawazahmed0/exchange-api';
 // Signed out after this long without a click, a key or a scroll.
 const IDLE_LIMIT = 7 * 60 * 1000;
 
@@ -953,10 +957,10 @@ class ApiError extends Error {
   }
 }
 
-/** The sell price for one currency against the pound. */
-function sellRate(body, base) {
-  const row = (body.rates || []).find((r) => r.base === base && r.quote === 'EGP' && r.type === 'sell');
-  const value = row && Number(row.value);
+/** Pounds per one unit of a currency, from the feed's units per pound. */
+function midRate(body, code) {
+  const perPound = Number((body.egp || {})[code]);
+  const value = perPound > 0 ? 1 / perPound : NaN;
   // The same guard the scheduled fetch applies: a wrong rate would quietly
   // rewrite every foreign holding.
   if (!Number.isFinite(value) || value < 5 || value > 500) throw new Error('implausible rate');
@@ -976,23 +980,24 @@ function loadRates() {
 }
 
 async function fetchRates() {
-  try {
-    const res = await realFetch(RATE_FEED, { cache: 'no-store', signal: timeout(RATE_TIMEOUT) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  for (const url of RATE_FEEDS) {
+    try {
+      const res = await realFetch(url, { cache: 'no-store', signal: timeout(RATE_TIMEOUT) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-    const body = await res.json();
-    if (body.source !== 'cbe') throw new Error('not the CBE feed');
-    rates = {
-      usd: sellRate(body, 'USD'),
-      eur: sellRate(body, 'EUR'),
-      source: 'CBE sell rate',
-      rateDate: body.date,
-      attribution: RATE_ATTRIBUTION,
-      fetched: new Date().toISOString(),
-    };
-    return rates;
-  } catch {
-    // Fall through to the published copy.
+      const body = await res.json();
+      rates = {
+        usd: midRate(body, 'usd'),
+        eur: midRate(body, 'eur'),
+        source: RATE_SOURCE,
+        rateDate: body.date,
+        attribution: RATE_ATTRIBUTION,
+        fetched: new Date().toISOString(),
+      };
+      return rates;
+    } catch {
+      // Try the mirror, then fall through to the published copy.
+    }
   }
 
   try {
