@@ -784,6 +784,249 @@ function renderDepositsSummary() {
   ]);
 }
 
+// --- Live prices ------------------------------------------------------------
+
+/**
+ * Gold, silver, bitcoin and currencies are read straight from their sources
+ * whenever the tab is open, so they are current to the minute. docs/
+ * prices.json, refreshed by a scheduled workflow, is the fallback for those
+ * and the only source of oil, which no free feed serves to a browser. Pump
+ * prices are fixed by the government and typed into scripts/fetch-prices.js.
+ */
+const GOLD_API = 'https://api.gold-api.com/price/';
+const FX_LIVE = [
+  'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/egp.json',
+  'https://latest.currency-api.pages.dev/v1/currencies/egp.json',
+];
+const FX_CODES = [
+  ['usd', 'US dollar'], ['eur', 'Euro'], ['gbp', 'British pound'],
+  ['sar', 'Saudi riyal'], ['aed', 'UAE dirham'], ['kwd', 'Kuwaiti dinar'],
+];
+const OUNCE = 31.1034768; // grams in a troy ounce
+const PRICE_REFRESH = 60 * 1000;
+
+const market = { snap: null, live: {}, at: 0, loading: null };
+
+const within = (ms) => (typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(ms) : undefined);
+
+async function getJson(url) {
+  const res = await fetch(url, { cache: 'no-store', signal: within(8000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function liveFx() {
+  for (const url of FX_LIVE) {
+    try {
+      const body = await getJson(url);
+      const rates = {};
+      for (const [c] of FX_CODES) {
+        const v = Number((body.egp || {})[c]);
+        if (!(v > 0)) throw new Error(`no ${c}`);
+        rates[c] = 1 / v;
+      }
+      if (rates.usd < 5 || rates.usd > 500) throw new Error('implausible USD rate');
+      return { date: body.date, rates, source: 'Market mid-rate (fawazahmed0/exchange-api)' };
+    } catch { /* try the mirror */ }
+  }
+  throw new Error('currency feed unavailable');
+}
+
+async function liveSpot(symbol) {
+  const body = await getJson(GOLD_API + symbol);
+  const usd = Number(body.price);
+  if (!(usd > 0)) throw new Error(`no ${symbol} price`);
+  return { usd, at: body.updatedAt || new Date().toISOString(), source: 'gold-api.com spot' };
+}
+
+async function loadMarket() {
+  const [snap, gold, silver, btc, fx] = await Promise.allSettled([
+    getJson('prices.json'),
+    liveSpot('XAU'),
+    liveSpot('XAG'),
+    liveSpot('BTC'),
+    liveFx(),
+  ]);
+  if (snap.status === 'fulfilled') market.snap = snap.value;
+  const value = (r) => (r.status === 'fulfilled' ? r.value : null);
+  market.live = { gold: value(gold), silver: value(silver), btc: value(btc), fx: value(fx) };
+  market.at = Date.now();
+}
+
+function refreshMarket() {
+  if (market.loading) return market.loading;
+  market.loading = loadMarket()
+    .catch(() => { market.at = Date.now(); })
+    .finally(() => {
+      market.loading = null;
+      const host = document.getElementById('prices-host');
+      if (host) host.replaceChildren(...pricesBody());
+    });
+  return market.loading;
+}
+
+setInterval(() => {
+  if (state && activeTab === 'prices' && !document.hidden && !$('#app').hidden) refreshMarket();
+}, PRICE_REFRESH);
+
+/** Live figure when there is one, else the published snapshot's. */
+function marketView() {
+  const s = market.snap || {};
+  const live = market.live;
+  const snapMetals = s.metals || {};
+
+  const fxSnap = s.fx || null;
+  let fx = live.fx || fxSnap;
+  let previous = null;
+  if (live.fx && fxSnap) {
+    // A live table newer than the snapshot makes the snapshot "yesterday".
+    previous = live.fx.date !== fxSnap.date ? fxSnap.rates : fxSnap.previous;
+  } else if (fxSnap) {
+    previous = fxSnap.previous;
+  }
+  if (fx) fx = { ...fx, previous };
+
+  return {
+    gold: live.gold || snapMetals.gold || null,
+    silver: live.silver || snapMetals.silver || null,
+    btc: live.btc || (s.crypto && s.crypto.btc) || null,
+    fx,
+    oil: s.oil || null,
+    fuel: s.fuel || null,
+    snapFetched: s.fetched || null,
+  };
+}
+
+const egp = (v, dp = 0) => (isNum(v) ? `${v.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp })} EGP` : '—');
+const usd = (v, dp = 2) => (isNum(v) ? `$${v.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp })}` : '—');
+const stamp = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+};
+
+/** ▲ 1.25% / ▼ 0.40%, coloured; blank when there is nothing to compare to. */
+function change(now, before) {
+  if (!isNum(now) || !isNum(before) || before === 0) return el('span', { className: 'chg' });
+  const pct = ((now - before) / before) * 100;
+  if (Math.abs(pct) < 0.005) return el('span', { className: 'chg', textContent: '0.00%' });
+  return el('span', {
+    className: `chg ${pct > 0 ? 'up' : 'down'}`,
+    textContent: `${pct > 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(2)}%`,
+  });
+}
+
+function priceTable(title, columns, rows, note) {
+  const cell = (v, num) => el('td', { className: num ? 'num' : '' }, el('span', { className: 'ro' }, [].concat(v)));
+  return el('section', { className: 'panel' }, [
+    el('div', { className: 'panel-head' }, el('h2', { textContent: title })),
+    el('div', { className: 'grid-wrap' }, el('table', { className: 'price-table' }, [
+      el('thead', {}, el('tr', {}, columns.map((c, i) => el('th', { className: i ? 'num' : '', textContent: c })))),
+      el('tbody', {}, rows.map((r) => el('tr', {}, r.map((v, i) => cell(v, i > 0))))),
+    ])),
+    note ? el('p', { className: 'hint price-note', textContent: note }) : '',
+  ]);
+}
+
+function pricesBody() {
+  if (!market.at) return [el('p', { className: 'muted', textContent: 'Loading prices…' })];
+
+  const v = marketView();
+  const usdEgp = v.fx && v.fx.rates ? v.fx.rates.usd : null;
+  const prev = (v.fx && v.fx.previous) || {};
+  const ounceUsd = v.gold ? v.gold.usd : null;
+  const gram24 = isNum(ounceUsd) && isNum(usdEgp) ? (ounceUsd / OUNCE) * usdEgp : null;
+  const karat = (k) => (isNum(gram24) ? gram24 * (k / 24) : null);
+  const silverGram = v.silver && isNum(usdEgp) ? (v.silver.usd / OUNCE) * usdEgp : null;
+  const brent = v.oil && v.oil.brent;
+
+  const out = [];
+
+  out.push(el('div', { className: 'prices-bar' }, [
+    el('span', {
+      className: 'muted',
+      textContent: `Checked ${stamp(new Date(market.at).toISOString())} · refreshes every minute while this tab is open`,
+    }),
+    el('button', {
+      type: 'button',
+      className: 'btn ghost',
+      textContent: market.loading ? 'Refreshing…' : 'Refresh',
+      onclick: () => { refreshMarket(); },
+    }),
+  ]));
+
+  out.push(el('div', { className: 'cards' }, [
+    card('Gold 24K / gram', egp(karat(24))),
+    card('Gold 21K / gram', egp(karat(21))),
+    card('Gold 18K / gram', egp(karat(18))),
+    card('US dollar', egp(usdEgp, 2)),
+    card('Euro', egp(v.fx && v.fx.rates ? v.fx.rates.eur : null, 2)),
+    card('Brent crude', brent ? usd(brent.usd) : '—'),
+  ]));
+
+  const cols = [];
+
+  cols.push(priceTable('Gold in Egypt', ['Item', 'Price'], [
+    ['24K — per gram', egp(karat(24))],
+    ['22K — per gram', egp(karat(22))],
+    ['21K — per gram', egp(karat(21))],
+    ['18K — per gram', egp(karat(18))],
+    ['Gold pound (8 g of 21K)', egp(isNum(karat(21)) ? karat(21) * 8 : null)],
+    ['Ounce — in pounds', egp(isNum(gram24) ? gram24 * OUNCE : null)],
+    ['Ounce — world spot', usd(ounceUsd)],
+  ], v.gold
+    ? `World spot × the market dollar rate, before workmanship and stamp, so shop prices run a little different. Spot as of ${stamp(v.gold.at)}.`
+    : 'Gold price unavailable right now.'));
+
+  cols.push(priceTable('Silver in Egypt', ['Item', 'Price'], [
+    ['999 — per gram', egp(silverGram, 2)],
+    ['925 — per gram', egp(isNum(silverGram) ? silverGram * 0.925 : null, 2)],
+    ['800 — per gram', egp(isNum(silverGram) ? silverGram * 0.8 : null, 2)],
+    ['Ounce — world spot', usd(v.silver ? v.silver.usd : null)],
+  ], v.silver ? `World spot × the market dollar rate. Spot as of ${stamp(v.silver.at)}.` : 'Silver price unavailable right now.'));
+
+  cols.push(priceTable('Exchange rates', ['Currency', 'EGP', 'Day'], [
+    ...FX_CODES.map(([c, name]) => {
+      const now = v.fx && v.fx.rates ? v.fx.rates[c] : null;
+      return [`${name} (${c.toUpperCase()})`, egp(now, c === 'kwd' ? 2 : 4).replace(' EGP', ''), change(now, prev[c])];
+    }),
+    ['EUR / USD', v.fx && v.fx.rates ? (v.fx.rates.eur / v.fx.rates.usd).toFixed(4) : '—',
+      change(v.fx && v.fx.rates ? v.fx.rates.eur / v.fx.rates.usd : null, prev.eur && prev.usd ? prev.eur / prev.usd : null)],
+  ], v.fx
+    ? `${v.fx.source}, ${asDate(v.fx.date)}. Bank buy and sell prices sit either side of this.`
+    : 'Exchange rates unavailable right now.'));
+
+  const oilRows = v.oil
+    ? ['brent', 'wti', 'natgas'].filter((k) => v.oil[k]).map((k) => {
+      const o = v.oil[k];
+      return [`${o.label} / ${o.unit}`, usd(o.usd), change(o.usd, o.previous)];
+    })
+    : [];
+  if (v.btc) oilRows.push(['Bitcoin', usd(v.btc.usd, 0), el('span', { className: 'chg' })]);
+  cols.push(priceTable('Oil & world markets', ['Market', 'USD', 'Day'], oilRows.length ? oilRows : [['Not published yet', '—', '']],
+    v.oil
+      ? `Oil is futures prices, ${v.oil.brent ? `${v.oil.brent.source}, ` : ''}as of ${stamp((v.oil.brent || {}).at)}; refreshed every two hours.${v.oil.stale ? ' The last fetch failed, so these may be old.' : ''}`
+      : 'Oil prices appear once the scheduled price fetch has run.'));
+
+  if (v.fuel) {
+    cols.push(priceTable('Fuel prices in Egypt', ['Product', 'EGP', 'Was'], v.fuel.items.map((f) => [
+      [f.label, el('span', { className: 'muted unit', textContent: ` / ${f.unit}` })],
+      isNum(f.price) ? f.price.toFixed(2) : '—',
+      el('span', { className: 'muted', textContent: isNum(f.previous) ? f.previous.toFixed(2) : '' }),
+    ]), `Official prices since ${asDate(v.fuel.effective)}. ${v.fuel.note}.`));
+  }
+
+  out.push(el('div', { className: 'columns prices-grid' }, cols));
+  return out;
+}
+
+function renderPrices() {
+  const host = el('div', { id: 'prices-host' }, pricesBody());
+  if (Date.now() - market.at > PRICE_REFRESH - 5000) refreshMarket();
+  return host;
+}
+
 // --- Shell ------------------------------------------------------------------
 
 function render({ toTop = false } = {}) {
@@ -809,6 +1052,8 @@ function render({ toTop = false } = {}) {
 
   if (tab.view === 'balance') {
     content.append(renderBalance());
+  } else if (tab.view === 'prices') {
+    content.append(renderPrices());
   } else {
     if (tab.summary === 'deposits') content.append(renderDepositsSummary());
     for (const name of tab.tables) content.append(renderTablePanel(name));

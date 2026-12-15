@@ -22,6 +22,7 @@ const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'docs');
 const PUBLISHED = path.join(OUT, 'finance.xlsx');
 const RATES = path.join(OUT, 'rates.json');
+const PRICES = path.join(OUT, 'prices.json');
 // The mini build reads and writes xlsx like the full one, at a quarter of the
 // size; the codepages it leaves out are for legacy formats this never sees.
 // It is served from docs/ and only loaded when a workbook must be parsed or
@@ -132,12 +133,13 @@ async function main() {
   const { db } = await load();
   guardPublished(db);
 
-  // The scheduled workflow owns rates.json, so carry it across the rebuild.
-  const rates = fs.existsSync(RATES) ? fs.readFileSync(RATES) : null;
+  // The scheduled workflows own rates.json and prices.json, so carry them
+  // across the rebuild.
+  const kept = [RATES, PRICES].filter((f) => fs.existsSync(f)).map((f) => [f, fs.readFileSync(f)]);
 
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
-  if (rates) fs.writeFileSync(RATES, rates);
+  for (const [f, buf] of kept) fs.writeFileSync(f, buf);
 
   fs.copyFileSync(XLSX_LIB, path.join(OUT, 'xlsx.mini.min.js'));
   const libStamp = crypto.createHash('sha256').update(fs.readFileSync(XLSX_LIB)).digest('hex').slice(0, 8);

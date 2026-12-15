@@ -375,6 +375,7 @@ const tabs = [
   { id: 'distances', label: 'Distances', tables: ['DrivingMonthly', 'Distances'] },
   { id: 'devices', label: 'Devices', tables: ['Furniture'] },
   { id: 'macro', label: '2014-2026', tables: ['Macro'] },
+  { id: 'prices', label: 'Live Prices', view: 'prices', tables: [] },
   { id: 'settings', label: 'Settings', tables: ['Settings'] },
 ];
 

@@ -27,6 +27,22 @@ in JavaScript. Edits are held in that browser's local storage, and are
 committed back to this repo once you connect a token — see below. "Download
 .xlsx" takes a copy of the current figures.
 
+### Live Prices tab
+
+Gold (24K, 22K, 21K, 18K and the gold pound), silver, the pound against
+USD, EUR, GBP, SAR, AED and KWD, Brent, WTI, natural gas, bitcoin and Egypt's
+pump prices.
+
+- Gold, silver, bitcoin and currencies are read in the browser from
+  gold-api.com and fawazahmed0/exchange-api each time the tab is open, and
+  every minute after. Gram prices are world spot × the market dollar rate,
+  before workmanship and stamp, so shop prices differ a little.
+- Oil comes from `docs/prices.json`, written every two hours by
+  `.github/workflows/prices.yml` (`npm run fetch:prices`). That file is also
+  the fallback for everything else.
+- Fuel prices are set by the government, so they are typed into the `FUEL`
+  block of `scripts/fetch-prices.js`. Update it when the committee moves them.
+
 ### Saving from the live site
 
 Click **Connect GitHub** in the header and paste a token.
