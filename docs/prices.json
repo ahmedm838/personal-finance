@@ -1,5 +1,69 @@
 {
-  "fetched": "2026-12-15T12:42:51.173Z",
+  "fetched": "2026-12-15T12:49:05.833Z",
+  "metals": {
+    "source": "gold-api.com spot",
+    "gold": {
+      "usd": 3709.1599,
+      "at": "2026-12-15T12:49:03Z"
+    },
+    "silver": {
+      "usd": 42.944,
+      "at": "2026-12-15T12:49:02Z"
+    }
+  },
+  "fx": {
+    "source": "Market mid-rate (fawazahmed0/exchange-api)",
+    "date": "2026-12-14",
+    "rates": {
+      "usd": 54.3175,
+      "eur": 58.4254,
+      "gbp": 69.953,
+      "sar": 14.4847,
+      "aed": 14.7903,
+      "kwd": 173.6528
+    },
+    "previous": {
+      "usd": 54.0151,
+      "eur": 58.2622,
+      "gbp": 69.8664,
+      "sar": 14.404,
+      "aed": 14.708,
+      "kwd": 173.4465
+    }
+  },
+  "oil": {
+    "brent": {
+      "label": "Brent crude",
+      "unit": "barrel",
+      "usd": 82.79,
+      "previous": 83.3,
+      "at": "2026-12-15T12:38:40.000Z",
+      "source": "Yahoo Finance"
+    },
+    "wti": {
+      "label": "WTI crude",
+      "unit": "barrel",
+      "usd": 77.16,
+      "previous": 77.52,
+      "at": "2026-12-15T12:39:04.000Z",
+      "source": "Yahoo Finance"
+    },
+    "natgas": {
+      "label": "Natural gas (Henry Hub)",
+      "unit": "MMBtu",
+      "usd": 3.862,
+      "previous": 3.939,
+      "at": "2026-12-15T12:39:05.000Z",
+      "source": "Yahoo Finance"
+    }
+  },
+  "crypto": {
+    "source": "gold-api.com",
+    "btc": {
+      "usd": 45814.2813,
+      "at": "2026-12-15T12:49:03Z"
+    }
+  },
   "fuel": {
     "effective": "2026-12-10",
     "note": "Fuel pricing committee; held until the end of March 2027",
