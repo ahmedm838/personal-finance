@@ -1,0 +1,48 @@
+name: Update live prices
+
+# The Live Prices tab reads gold, silver and currencies straight from their
+# sources when it opens; this snapshot is its fallback and the only source of
+# oil quotes. Every two hours, plus whenever the fetcher itself changes.
+on:
+  schedule:
+    - cron: '35 */2 * * *'
+  push:
+    branches: [master]
+    paths:
+      - scripts/fetch-prices.js
+      - .github/workflows/prices.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prices
+  cancel-in-progress: false
+
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - run: node scripts/fetch-prices.js
+
+      - name: Commit when a price moved
+        run: |
+          if [ -z "$(git status --porcelain -- docs/prices.json)" ]; then
+            echo "Prices unchanged; nothing to commit."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/prices.json
+          git commit -m "Update live prices"
+          # The site commits the workbook from the browser, so main may have
+          # moved while this ran.
+          git pull --rebase
+          git push

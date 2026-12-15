@@ -1,0 +1,51 @@
+{
+  "fetched": "2026-12-15T12:42:51.173Z",
+  "fuel": {
+    "effective": "2026-12-10",
+    "note": "Fuel pricing committee; held until the end of March 2027",
+    "items": [
+      {
+        "id": "b95",
+        "label": "Benzine 95",
+        "unit": "litre",
+        "price": 26.5,
+        "previous": 24
+      },
+      {
+        "id": "b92",
+        "label": "Benzine 92",
+        "unit": "litre",
+        "price": 24.5,
+        "previous": 22.25
+      },
+      {
+        "id": "b80",
+        "label": "Benzine 80",
+        "unit": "litre",
+        "price": 22.75,
+        "previous": 20.75
+      },
+      {
+        "id": "diesel",
+        "label": "Diesel (solar)",
+        "unit": "litre",
+        "price": 22.5,
+        "previous": 20.5
+      },
+      {
+        "id": "cng",
+        "label": "Natural gas for cars",
+        "unit": "m³",
+        "price": 15.5,
+        "previous": 13
+      },
+      {
+        "id": "lpg",
+        "label": "Household gas cylinder",
+        "unit": "12.5 kg",
+        "price": 300,
+        "previous": 275
+      }
+    ]
+  }
+}
