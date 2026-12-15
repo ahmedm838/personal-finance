@@ -3,7 +3,7 @@
 A password-protected web app for my personal financial statements, backed by an
 Excel workbook stored in this repo.
 
-The Balance Sheet opens first; every other statement is a tab in the page bar.
+Live Prices opens first on every sign-in; every other statement is a tab in the page bar.
 Single values are editable input fields, everything tabular is a grid you can
 insert, edit and delete rows in. Calculated figures are shown greyed out and
 recalculate as soon as something they depend on changes.
@@ -111,16 +111,12 @@ mornings and commits only when a figure actually moved. Fetch it by hand with:
 npm run fetch:rates
 ```
 
-The figures are the Central Bank of Egypt's own **sell** price. The CBE's page
-sits behind a WAF that rejects automated requests, so they come from
-AllRatesToday's open-data mirror of the same published table — no key needed,
-and the buy and sell columns are carried through unchanged. The balance sheet
-shows the date the CBE published them, which should match the date on
-<https://www.cbe.org.eg/en/economic-research/statistics/cbe-exchange-rates>.
-
-That mirror is licensed CC BY-NC 4.0, so the app credits AllRatesToday under
-the cards. Personal use is within the licence; selling anything built on it
-would not be.
+The figures are the market mid-rate from
+[fawazahmed0/exchange-api](https://github.com/fawazahmed0/exchange-api), the
+same feed the Live Prices tab reads, so the balance sheet and that tab always
+show one rate. No key is needed. Bank buy and sell prices sit either side of
+the mid-rate. (Until December 2026 this was the CBE sell rate via
+AllRatesToday's mirror, which went behind a sign-up on 2026-11-23.)
 
 The rates no longer live in Settings. The balance sheet names the source and
 the time under the cards, and says plainly when neither the live source nor
@@ -130,16 +126,14 @@ The balance sheet says how old the rate is — "for 2026-10-29 — 3 days ago",
 or simply "today" — so a figure that is behind is visible rather than
 something you have to go and check.
 
-It often will be behind in the morning. The CBE publishes around midday
-Cairo time, and the mirror has historically committed between 13:20 and
-20:30 UTC, so the first hours of a working day have no rate for that day
-from anybody. Friday and Saturday have none at all.
+The feed publishes one table a day, so early in the day it can still show
+yesterday's figure.
 
 When that matters, the Settings tab has **USD rate override** and **EUR rate
 override**. Fill both and they are used instead of the feed, dated today's
 date, and the balance sheet says it is using them. Clear them and the feed
-takes over again. They are the way to put the CBE figure in before the
-mirror catches up; nothing else types a rate any more.
+takes over again. They are the way to value holdings at a bank or CBE rate
+instead of the mid-rate; nothing else types a rate any more.
 The fetch refuses to publish a rate outside a plausible range rather than let
 a bad figure rewrite the whole statement.
 
@@ -236,7 +230,7 @@ then force the rebuild to publish your local change.
 | Balance sheet asset & liability lines | Sum of `Entries` rows per account |
 | Equity / Profit & loss | Assets − liabilities, then − capital paid |
 | Amount (EGP), pounds | The same as Amount |
-| Amount (EGP), foreign currency | Amount × the CBE sell rate, or the Settings override |
+| Amount (EGP), foreign currency | Amount × the market mid-rate, or the Settings override |
 | Entry amount, EGP deposits | `DepositsEGP` total |
 | Entry amount, USD deposits | `DepositsUSD` total × USD rate |
 | Entry amount, furniture | `Furniture` total |
@@ -275,7 +269,7 @@ then force the rebuild to publish your local change.
 
 Every row on Assets & Liabilities carries one **Amount**, in whatever currency
 the row is in, and **Amount (EGP)** is worked out from it: the same figure for
-a pound row, or converted at the CBE sell rate for a dollar or euro one. A
+a pound row, or converted at the market mid-rate for a dollar or euro one. A
 linked row takes its figure from another tab, so its Amount is left blank and
 cannot be typed in.
 

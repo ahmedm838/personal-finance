@@ -5,6 +5,10 @@ name: Update exchange rates
 on:
   schedule:
     - cron: '20 6 * * 1-5'
+  push:
+    branches: [master]
+    paths:
+      - scripts/fetch-rates.js
   workflow_dispatch:
 
 permissions:
