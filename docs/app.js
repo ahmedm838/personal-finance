@@ -819,7 +819,6 @@ const FX_CODES = [
   ['sar', 'Saudi riyal'], ['aed', 'UAE dirham'], ['kwd', 'Kuwaiti dinar'],
 ];
 const OUNCE = 31.1034768; // grams in a troy ounce
-const KIRAT = 0.2; // grams in a kirat (metric carat)
 const PRICE_REFRESH = 60 * 1000;
 
 /** EGP per gram of 24K: world spot × the dollar rate (live, else the given fallback). */
@@ -996,7 +995,7 @@ function pricesBody() {
     ['21K — per gram', egp(karat(21))],
     ['18K — per gram', egp(karat(18))],
     ['Gold pound (8 g of 21K)', egp(isNum(karat(21)) ? karat(21) * 8 : null)],
-    [`Ounce (${OUNCE.toFixed(2)} g, ${(OUNCE / KIRAT).toFixed(2)} kirats) — in pounds`, egp(isNum(gram24) ? gram24 * OUNCE : null)],
+    [`Ounce (${OUNCE.toFixed(2)} g of 24K) — in pounds`, egp(isNum(gram24) ? gram24 * OUNCE : null)],
     ['Ounce — world spot', usd(ounceUsd)],
   ], v.gold
     ? `World spot × the market dollar rate, before workmanship and stamp, so shop prices run a little different. Spot as of ${stamp(v.gold.at)}.`
