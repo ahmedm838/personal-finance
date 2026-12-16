@@ -40,6 +40,29 @@ const FUEL = {
 };
 
 /**
+ * Everyday commodity prices in Egypt. Retail averages from the Cabinet's
+ * local price portal (IDSC, بوابة الأسعار المحلية والعالمية) and the poultry
+ * exchange, typed in like fuel. Update `price`, move the old figure to
+ * `previous`, and set `checked` when refreshing. A price may be [low, high].
+ */
+const COMMODITIES = {
+  checked: '2026-12-16',
+  note: 'Average retail prices from the Cabinet price portal (IDSC); chicken from the poultry exchange, shop price. Prices vary by area and shop',
+  items: [
+    { id: 'rebar', label: 'Rebar steel (Ezz)', unit: 'ton', price: 41321.78 },
+    { id: 'cement', label: 'Grey cement', unit: 'ton', price: 4121.95 },
+    { id: 'beef', label: 'Beef (kandouz)', unit: 'kg', price: 443 },
+    { id: 'chicken', label: 'White chicken', unit: 'kg', price: [70, 80] },
+    { id: 'eggs', label: 'Eggs', unit: 'tray of 30', price: 122.35, previous: 123.56 },
+    { id: 'rice', label: 'Rice, packed', unit: 'kg', price: 34.70, previous: 34.97 },
+    { id: 'sugar', label: 'Sugar, packed', unit: 'kg', price: 35.76, previous: 34.73 },
+    { id: 'oil', label: 'Sunflower oil', unit: 'litre', price: 116.30, previous: 111.08 },
+    { id: 'flour', label: 'Flour, packed', unit: 'kg', price: 29.62, previous: 27.96 },
+    { id: 'pasta', label: 'Pasta, loose', unit: 'kg', price: 28.86, previous: 28.32 },
+  ],
+};
+
+/**
  * Inflation and policy rates move once a month at most, on official release
  * days, so like fuel they are typed in here from the source itself. Update the
  * figure, its "previous" and its date when a new release comes out:
@@ -256,6 +279,7 @@ async function main() {
     }
   }
   next.fuel = FUEL;
+  next.commodities = COMMODITIES;
   next.macro = MACRO;
   next.deposits = depositsBlock();
 

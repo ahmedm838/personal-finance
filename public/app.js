@@ -819,6 +819,7 @@ const FX_CODES = [
   ['sar', 'Saudi riyal'], ['aed', 'UAE dirham'], ['kwd', 'Kuwaiti dinar'],
 ];
 const OUNCE = 31.1034768; // grams in a troy ounce
+const KIRAT = 0.2; // grams in a kirat (metric carat)
 const PRICE_REFRESH = 60 * 1000;
 
 /** EGP per gram of 24K: world spot × the dollar rate (live, else the given fallback). */
@@ -918,6 +919,7 @@ function marketView() {
     fx,
     oil: s.oil || null,
     fuel: s.fuel || null,
+    commodities: s.commodities || null,
     macro: s.macro || null,
     deposits: s.deposits || null,
     snapFetched: s.fetched || null,
@@ -988,7 +990,7 @@ function pricesBody() {
 
   const cols = [];
 
-  cols.push(priceTable('Gold in Egypt', ['Item', 'Price'], [
+  cols.push(priceTable('Gold prices', ['Item', 'Price'], [
     ['24K — per gram', egp(karat(24))],
     ['22K — per gram', egp(karat(22))],
     ['21K — per gram', egp(karat(21))],
@@ -996,6 +998,8 @@ function pricesBody() {
     ['Gold pound (8 g of 21K)', egp(isNum(karat(21)) ? karat(21) * 8 : null)],
     ['Ounce — in pounds', egp(isNum(gram24) ? gram24 * OUNCE : null)],
     ['Ounce — world spot', usd(ounceUsd)],
+    ['Ounce — weight in grams', `${OUNCE.toFixed(2)} g`],
+    ['Ounce — weight in kirats', `${(OUNCE / KIRAT).toFixed(2)} kirats`],
   ], v.gold
     ? `World spot × the market dollar rate, before workmanship and stamp, so shop prices run a little different. Spot as of ${stamp(v.gold.at)}.`
     : 'Gold price unavailable right now.'));
@@ -1066,6 +1070,19 @@ function pricesBody() {
         rate(d.rate),
       ]), `${items.some((d) => Array.isArray(d.rate)) ? 'Step-down certificates show the rate for years 1, 2 and 3. ' : ''}NBE is the National Bank of Egypt, BM Banque Misr. Annual rates for new certificates, checked ${asDate(v.deposits.checked)}. ${v.deposits.note}.`));
     }
+  }
+
+  if (v.commodities && v.commodities.items && v.commodities.items.length) {
+    const price = (x) => {
+      const f = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (Array.isArray(x) && x.length === 2 && x.every(isNum)) return `${f(x[0])}–${f(x[1])}`;
+      return isNum(x) ? f(x) : '—';
+    };
+    cols.push(priceTable('Commodities prices', ['Item', 'EGP', 'Was'], v.commodities.items.map((c) => [
+      [c.label, el('span', { className: 'muted unit', textContent: ` / ${c.unit}` })],
+      price(c.price),
+      el('span', { className: 'muted', textContent: c.previous == null ? '' : price(c.previous) }),
+    ]), `${v.commodities.note}. Checked ${asDate(v.commodities.checked)}.`));
   }
 
   out.push(el('div', { className: 'columns prices-grid' }, cols));
