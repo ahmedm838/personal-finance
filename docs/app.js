@@ -1095,6 +1095,46 @@ function render({ toTop = false } = {}) {
   window.scrollTo({ top: scroll });
 }
 
+// --- Keyboard navigation ----------------------------------------------------
+
+/** The editable control in a cell, if it has one. */
+const editorIn = (td) => (td ? td.querySelector('input, select') : null);
+
+/**
+ * Up and Down move to the same column in the row above or below, in the
+ * order the rows are drawn, so a sorted or filtered table walks as it reads.
+ * Calculated cells have nothing to focus, so the move skips past them.
+ *
+ * Without this a select changes its value and a date steps its day, which
+ * quietly edits a figure when all that was meant was to move.
+ */
+function moveRow(e) {
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  // Alt+Down opens a select's list; Shift and Ctrl keep their own meanings.
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+
+  const from = e.target;
+  if (!from.matches || !from.matches('input, select')) return;
+  const td = from.closest('td');
+  const tr = td && td.parentElement;
+  if (!tr || !tr.parentElement || tr.parentElement.tagName !== 'TBODY') return;
+
+  e.preventDefault();
+  const col = td.cellIndex;
+  const step = e.key === 'ArrowUp' ? 'previousElementSibling' : 'nextElementSibling';
+  for (let row = tr[step]; row; row = row[step]) {
+    const to = editorIn(row.cells[col]);
+    if (to) {
+      to.focus();
+      return;
+    }
+  }
+}
+
+// One listener for every table, in the capture phase so it runs before a
+// select or date box acts on the key itself.
+$('#content').addEventListener('keydown', moveRow, true);
+
 function showLogin() {
   $('#app').hidden = true;
   $('#login').hidden = false;
@@ -1106,6 +1146,11 @@ async function start() {
   state = await api('GET', '/api/data');
   // Every sign-in lands on the first tab, Live Prices.
   activeTab = state.tabs[0].id;
+  // Every sign-in fetches prices afresh, even when the last load was moments
+  // ago in this same page (an idle sign-out does not reload it). Until they
+  // arrive the tab says "Loading prices…" rather than showing old figures.
+  market.at = 0;
+  refreshMarket();
   $('#login').hidden = true;
   $('#app').hidden = false;
   render({ toTop: true });

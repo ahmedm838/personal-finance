@@ -232,6 +232,8 @@ thead th {
 }
 
 tbody tr:hover { background: var(--accent-soft); }
+/* The row being edited stays marked, so Up and Down show where they land. */
+tbody tr:focus-within { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
 
 td.num { text-align: right; }
 td .ro { display: block; padding: 7px 10px; }
