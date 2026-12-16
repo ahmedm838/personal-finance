@@ -996,10 +996,8 @@ function pricesBody() {
     ['21K — per gram', egp(karat(21))],
     ['18K — per gram', egp(karat(18))],
     ['Gold pound (8 g of 21K)', egp(isNum(karat(21)) ? karat(21) * 8 : null)],
-    ['Ounce — in pounds', egp(isNum(gram24) ? gram24 * OUNCE : null)],
+    [`Ounce (${OUNCE.toFixed(2)} g, ${(OUNCE / KIRAT).toFixed(2)} kirats) — in pounds`, egp(isNum(gram24) ? gram24 * OUNCE : null)],
     ['Ounce — world spot', usd(ounceUsd)],
-    ['Ounce — weight in grams', `${OUNCE.toFixed(2)} g`],
-    ['Ounce — weight in kirats', `${(OUNCE / KIRAT).toFixed(2)} kirats`],
   ], v.gold
     ? `World spot × the market dollar rate, before workmanship and stamp, so shop prices run a little different. Spot as of ${stamp(v.gold.at)}.`
     : 'Gold price unavailable right now.'));
