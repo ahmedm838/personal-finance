@@ -1,67 +1,67 @@
 {
-  "fetched": "2026-12-15T12:49:05.833Z",
+  "fetched": "2026-12-16T07:07:22.682Z",
   "metals": {
     "source": "gold-api.com spot",
     "gold": {
-      "usd": 3709.1599,
-      "at": "2026-12-15T12:49:03Z"
+      "usd": 3681.03,
+      "at": "2026-12-16T07:07:04Z"
     },
     "silver": {
-      "usd": 42.944,
-      "at": "2026-12-15T12:49:02Z"
+      "usd": 42.367,
+      "at": "2026-12-16T07:07:04Z"
     }
   },
   "fx": {
     "source": "Market mid-rate (fawazahmed0/exchange-api)",
-    "date": "2026-12-14",
+    "date": "2026-12-15",
     "rates": {
+      "usd": 54.2388,
+      "eur": 58.401,
+      "gbp": 69.6777,
+      "sar": 14.4637,
+      "aed": 14.7689,
+      "kwd": 173.8442
+    },
+    "previous": {
       "usd": 54.3175,
       "eur": 58.4254,
       "gbp": 69.953,
       "sar": 14.4847,
       "aed": 14.7903,
       "kwd": 173.6528
-    },
-    "previous": {
-      "usd": 54.0151,
-      "eur": 58.2622,
-      "gbp": 69.8664,
-      "sar": 14.404,
-      "aed": 14.708,
-      "kwd": 173.4465
     }
   },
   "oil": {
     "brent": {
       "label": "Brent crude",
       "unit": "barrel",
-      "usd": 82.79,
-      "previous": 83.3,
-      "at": "2026-12-15T12:38:40.000Z",
+      "usd": 82.31,
+      "previous": 81.78,
+      "at": "2026-12-16T06:51:50.000Z",
       "source": "Yahoo Finance"
     },
     "wti": {
       "label": "WTI crude",
       "unit": "barrel",
-      "usd": 77.16,
-      "previous": 77.52,
-      "at": "2026-12-15T12:39:04.000Z",
+      "usd": 76.36,
+      "previous": 76.08,
+      "at": "2026-12-16T06:57:16.000Z",
       "source": "Yahoo Finance"
     },
     "natgas": {
       "label": "Natural gas (Henry Hub)",
       "unit": "MMBtu",
-      "usd": 3.862,
-      "previous": 3.939,
-      "at": "2026-12-15T12:39:05.000Z",
+      "usd": 3.934,
+      "previous": 3.852,
+      "at": "2026-12-16T06:57:20.000Z",
       "source": "Yahoo Finance"
     }
   },
   "crypto": {
     "source": "gold-api.com",
     "btc": {
-      "usd": 45814.2813,
-      "at": "2026-12-15T12:49:03Z"
+      "usd": 44109.9297,
+      "at": "2026-12-16T07:07:05Z"
     }
   },
   "fuel": {
