@@ -177,6 +177,8 @@ function cellEditor(col, value, commit) {
 /** True when the value is calculated for this particular row. */
 function isDerivedHere(tableName, col, row, index) {
   if (col.computed) return true;
+  // 2026 figures that follow the live prices are not typed in.
+  if (tableName === 'Macro' && col.key === 'y2026') return Boolean(row.live);
   if (!col.derived) return false;
   // A linked row takes its figure from another tab, so there is nothing to
   // type in its own currency either.
@@ -369,7 +371,8 @@ function columnWidth(col) {
 
 function renderGrid(name) {
   const def = state.schema[name];
-  const { rows, totals } = state.data[name];
+  const { totals } = state.data[name];
+  const rows = name === 'Macro' ? liveMacro(state.data[name].rows) : state.data[name].rows;
 
   const order = sorts[name] || def.defaultSort || null;
   const thead = el('thead', {}, el('tr', {}, [
@@ -863,12 +866,14 @@ function refreshMarket() {
       market.loading = null;
       const host = document.getElementById('prices-host');
       if (host) host.replaceChildren(...pricesBody());
+      // The 2014-2026 table quotes the same figures, so it redraws too.
+      else if (state && activeTab === 'macro' && !$('#app').hidden) render();
     });
   return market.loading;
 }
 
 setInterval(() => {
-  if (state && activeTab === 'prices' && !document.hidden && !$('#app').hidden) refreshMarket();
+  if (state && (activeTab === 'prices' || activeTab === 'macro') && !document.hidden && !$('#app').hidden) refreshMarket();
 }, PRICE_REFRESH);
 
 /** Live figure when there is one, else the published snapshot's. */
@@ -1032,6 +1037,60 @@ function pricesBody() {
   }
 
   out.push(el('div', { className: 'columns prices-grid' }, cols));
+  return out;
+}
+
+// --- 2014-2026 from live prices ---------------------------------------------
+
+const TROY_OUNCES_PER_TON = 1e6 / OUNCE;
+
+/**
+ * Which 2026 figures follow the Live Prices tab, by the row's Metric. Each
+ * reads the live view and the 2026 column so far, so a row can build on one
+ * above it: reserves in dollars need the price per ton, the reserve split
+ * needs reserves in dollars. Returning undefined leaves the typed figure.
+ */
+const MACRO_LIVE = {
+  'gold price (m usd) per ton': ({ ounce }) => ounce && (ounce * TROY_OUNCES_PER_TON) / 1e6,
+  'gold reserves (b usd)': ({ y }) => y('gold reserves (tons)') * y('gold price (m usd) per ton') / 1000,
+  'foreign reserves (b usd)': ({ y }) => y('national reserves (b usd)') - y('gold reserves (b usd)'),
+  'gold reserves (%)': ({ y }) => y('gold reserves (b usd)') / y('national reserves (b usd)'),
+  'ex. rate': ({ usdEgp }) => usdEgp,
+  'gold price 24k (egp) per gram': ({ ounce, usdEgp }) => ounce && usdEgp && (ounce / OUNCE) * usdEgp,
+  'min salary (usd)': ({ y }) => y('min salary (egp)') / y('ex. rate'),
+  'gdp (b usd)': ({ y }) => y('gdp (b egp)') / y('ex. rate'),
+  'gasoline 80 price (egp)': ({ fuel }) => fuel('b80'),
+  'gasoline 92 price (egp)': ({ fuel }) => fuel('b92'),
+  'gasoline 95 price (egp)': ({ fuel }) => fuel('b95'),
+  'diesel price (egp)': ({ fuel }) => fuel('diesel'),
+  'car natural gas price (egp/m³)': ({ fuel }) => fuel('cng'),
+};
+
+/** The Macro rows with their live 2026 figures and Change worked out again. */
+function liveMacro(rows) {
+  if (!market.at && !market.loading) refreshMarket();
+  const v = marketView();
+  const fuelItems = (v.fuel && v.fuel.items) || [];
+  const out = rows.map((r) => ({ ...r }));
+  const byMetric = new Map(out.map((r) => [String(r.metric || '').trim().toLowerCase(), r]));
+  const ctx = {
+    ounce: v.gold ? v.gold.usd : null,
+    usdEgp: v.fx && v.fx.rates ? v.fx.rates.usd : null,
+    fuel: (id) => (fuelItems.find((f) => f.id === id) || {}).price,
+    y: (metric) => { const r = byMetric.get(metric); return r ? Number(r.y2026) : NaN; },
+  };
+
+  // In table order, so a row reads the live figures of the rows above it.
+  for (const r of out) {
+    const rule = MACRO_LIVE[String(r.metric || '').trim().toLowerCase()];
+    if (!rule) continue;
+    const value = rule(ctx);
+    if (!isNum(value)) continue;
+    r.y2026 = value;
+    r.live = true;
+    const base = Number(r.y2014);
+    r.multiplier = base ? (value - base) / base : null;
+  }
   return out;
 }
 
