@@ -177,8 +177,8 @@ function cellEditor(col, value, commit) {
 /** True when the value is calculated for this particular row. */
 function isDerivedHere(tableName, col, row, index) {
   if (col.computed) return true;
-  // 2026 figures that follow the live prices are not typed in.
-  if (tableName === 'Macro' && col.key === 'y2026') return Boolean(row.live);
+  // The 2014-2026 table works out some figures itself; see MACRO_RULES.
+  if (tableName === 'Macro') return Boolean(row.worked && row.worked.has(col.key));
   if (!col.derived) return false;
   // A linked row takes its figure from another tab, so there is nothing to
   // type in its own currency either.
@@ -459,7 +459,8 @@ function renderGrid(name) {
       if (col.readOnly || isDerivedHere(name, col, row, i)) {
         td.append(el('span', {
           className: 'ro calc',
-          textContent: display(col, row[col.key]),
+          // A row of shares reads as percentages, whatever its column says.
+          textContent: display(row.percent && numeric(col) ? { ...col, type: 'percent' } : col, row[col.key]),
           title: 'Calculated',
         }));
       } else {
@@ -1043,53 +1044,82 @@ function pricesBody() {
 // --- 2014-2026 from live prices ---------------------------------------------
 
 const TROY_OUNCES_PER_TON = 1e6 / OUNCE;
+const MACRO_YEARS = 2026 - 2014;
 
 /**
- * Which 2026 figures follow the Live Prices tab, by the row's Metric. Each
- * reads the live view and the 2026 column so far, so a row can build on one
- * above it: reserves in dollars need the price per ton, the reserve split
- * needs reserves in dollars. Returning undefined leaves the typed figure.
+ * Figures in the 2014-2026 table that are worked out, by the row's Metric.
+ *
+ * `both` applies to 2014 and 2026 alike, from the typed figures of that
+ * year; `live` is 2026 only, from the Live Prices feeds. Each rule reads the
+ * same year's column so far, so a row builds on the rows above it: reserves
+ * in dollars need the price per ton, the reserve split needs reserves.
+ * A rule that has nothing to go on leaves the typed figure.
  */
-const MACRO_LIVE = {
-  'gold price (m usd) per ton': ({ ounce }) => ounce && (ounce * TROY_OUNCES_PER_TON) / 1e6,
-  'gold reserves (b usd)': ({ y }) => y('gold reserves (tons)') * y('gold price (m usd) per ton') / 1000,
-  'foreign reserves (b usd)': ({ y }) => y('national reserves (b usd)') - y('gold reserves (b usd)'),
-  'gold reserves (%)': ({ y }) => y('gold reserves (b usd)') / y('national reserves (b usd)'),
-  'ex. rate': ({ usdEgp }) => usdEgp,
-  'gold price 24k (egp) per gram': ({ ounce, usdEgp }) => ounce && usdEgp && (ounce / OUNCE) * usdEgp,
-  'min salary (usd)': ({ y }) => y('min salary (egp)') / y('ex. rate'),
-  'gdp (b usd)': ({ y }) => y('gdp (b egp)') / y('ex. rate'),
-  'gasoline 80 price (egp)': ({ fuel }) => fuel('b80'),
-  'gasoline 92 price (egp)': ({ fuel }) => fuel('b92'),
-  'gasoline 95 price (egp)': ({ fuel }) => fuel('b95'),
-  'diesel price (egp)': ({ fuel }) => fuel('diesel'),
-  'car natural gas price (egp/m³)': ({ fuel }) => fuel('cng'),
+const MACRO_RULES = {
+  'gold price (m usd) per ton': { live: ({ ounce }) => ounce && (ounce * TROY_OUNCES_PER_TON) / 1e6 },
+  'gold reserves (b usd)': { both: ({ y }) => y('gold reserves (tons)') * y('gold price (m usd) per ton') / 1000 },
+  'foreign reserves (b usd)': { both: ({ y }) => y('national reserves (b usd)') - y('gold reserves (b usd)') },
+  'gold reserves (%)': { percent: true, both: ({ y }) => y('gold reserves (b usd)') / y('national reserves (b usd)') },
+  'ex. rate': { live: ({ usdEgp }) => usdEgp },
+  // A million dollars a ton is a dollar a gram, so this is $/g × EGP/$.
+  'gold price 24k (egp) per gram': { both: ({ y }) => y('gold price (m usd) per ton') * y('ex. rate') },
+  'min salary (usd)': { both: ({ y }) => y('min salary (egp)') / y('ex. rate') },
+  'gdp (b usd)': {
+    both: ({ y }) => y('gdp (b egp)') / y('ex. rate'),
+    remarks: (r) => {
+      const a = Number(r.y2014);
+      const b = Number(r.y2026);
+      if (!(a > 0 && b > 0)) return undefined;
+      const cagr = (b / a) ** (1 / MACRO_YEARS) - 1;
+      return `CAGR ${(cagr * 100).toFixed(2)}% a year over ${MACRO_YEARS} years`;
+    },
+  },
+  'gasoline 80 price (egp)': { live: ({ fuel }) => fuel('b80') },
+  'gasoline 92 price (egp)': { live: ({ fuel }) => fuel('b92') },
+  'gasoline 95 price (egp)': { live: ({ fuel }) => fuel('b95') },
+  'diesel price (egp)': { live: ({ fuel }) => fuel('diesel') },
+  'car natural gas price (egp/m³)': { live: ({ fuel }) => fuel('cng') },
 };
 
-/** The Macro rows with their live 2026 figures and Change worked out again. */
+/** The Macro rows with their worked-out figures and Change worked out again. */
 function liveMacro(rows) {
   if (!market.at && !market.loading) refreshMarket();
   const v = marketView();
   const fuelItems = (v.fuel && v.fuel.items) || [];
-  const out = rows.map((r) => ({ ...r }));
+  const out = rows.map((r) => ({ ...r, worked: new Set() }));
   const byMetric = new Map(out.map((r) => [String(r.metric || '').trim().toLowerCase(), r]));
-  const ctx = {
+  const ruleOf = (r) => MACRO_RULES[String(r.metric || '').trim().toLowerCase()];
+  const feeds = {
     ounce: v.gold ? v.gold.usd : null,
     usdEgp: v.fx && v.fx.rates ? v.fx.rates.usd : null,
     fuel: (id) => (fuelItems.find((f) => f.id === id) || {}).price,
-    y: (metric) => { const r = byMetric.get(metric); return r ? Number(r.y2026) : NaN; },
   };
 
-  // In table order, so a row reads the live figures of the rows above it.
+  for (const year of ['y2014', 'y2026']) {
+    const y = (metric) => { const r = byMetric.get(metric); return r ? Number(r[year]) : NaN; };
+    // In table order, so a row reads the worked figures of the rows above it.
+    for (const r of out) {
+      const rule = ruleOf(r);
+      if (!rule) continue;
+      const fn = rule.both || (year === 'y2026' && rule.live);
+      if (!fn) continue;
+      const value = fn({ ...feeds, y });
+      if (!isNum(value)) continue;
+      r[year] = value;
+      r.worked.add(year);
+    }
+  }
+
   for (const r of out) {
-    const rule = MACRO_LIVE[String(r.metric || '').trim().toLowerCase()];
+    const rule = ruleOf(r);
     if (!rule) continue;
-    const value = rule(ctx);
-    if (!isNum(value)) continue;
-    r.y2026 = value;
-    r.live = true;
+    if (rule.percent) r.percent = true;
+    if (rule.remarks) {
+      const text = rule.remarks(r);
+      if (text !== undefined) { r.remarks = text; r.worked.add('remarks'); }
+    }
     const base = Number(r.y2014);
-    r.multiplier = base ? (value - base) / base : null;
+    r.multiplier = base ? (Number(r.y2026) - base) / base : null;
   }
   return out;
 }
