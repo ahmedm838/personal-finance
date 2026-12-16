@@ -185,6 +185,14 @@ app.get('/api/download', requireAuth, (req, res) => {
 
 // --- Static + errors --------------------------------------------------------
 
+// Refresh on Live Prices: run the price fetch here and now.
+app.post('/api/prices/refresh', requireAuth, async (req, res, next) => {
+  try {
+    await require('./scripts/fetch-prices').main();
+    res.json({ snapshot: JSON.parse(fs.readFileSync(path.join(__dirname, 'docs', 'prices.json'), 'utf8')) });
+  } catch (e) { next(e); }
+});
+
 // The Live Prices tab's snapshot, written by the scheduled price fetch.
 app.get('/prices.json', requireAuth, (req, res) => {
   res.set('Cache-Control', 'no-store');

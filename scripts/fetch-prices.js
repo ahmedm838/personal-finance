@@ -42,24 +42,24 @@ const FUEL = {
 /**
  * Everyday commodity prices in Egypt. Meat and chicken are read from
  * meatmasr.com on every run (see commodities() below); the figures here are
- * the fallback when the page cannot be read. Steel, cement and groceries have
- * no page that lets a script read them, so they are typed in: steel and cement
- * as sold to consumers, eggs to pasta at Carrefour Egypt's online shelf price. A price may be [low, high].
+ * the fallback when the page cannot be read. Eggs to pasta are read from their
+ * product pages at HyperOne (hyperone.com.eg). Steel and cement have no page
+ * that lets a script read them, so they are typed in as sold to consumers. A price may be [low, high].
  */
 const COMMODITIES = {
   checked: '2026-12-16',
-  note: 'Consumer prices. Meat and chicken from meatmasr.com, read every two hours; eggs to pasta are Carrefour Egypt shelf prices and steel and cement market prices, both updated by hand. Prices vary by area and shop',
+  note: 'Consumer prices. Eggs to pasta are HyperOne shelf prices and meat and chicken market prices from meatmasr.com, both read every two hours and on Refresh; steel and cement are updated by hand. Prices vary by area and shop',
   items: [
     { id: 'rebar', label: 'Rebar steel (Ezz), incl. VAT', unit: 'ton', price: 43000, previous: 41321.78 },
     { id: 'cement', label: 'Grey cement, to consumer', unit: 'ton', price: 4200, previous: 4121.95 },
     { id: 'beef', label: 'Beef (kandouz), butcher', unit: 'kg', price: [413, 473] },
     { id: 'chicken', label: 'White chicken, shop', unit: 'kg', price: [85, 91] },
-    { id: 'eggs', label: 'White eggs (Royal)', unit: 'tray of 30', price: 132.99 },
-    { id: 'rice', label: 'Egyptian rice (El Doha)', unit: 'kg', price: 39.99 },
-    { id: 'sugar', label: 'White sugar (Rehana)', unit: 'kg', price: 29.99 },
-    { id: 'oil', label: 'Sunflower oil (Crystal)', unit: 'litre', price: 123.50 },
-    { id: 'flour', label: 'Flour (Rehana)', unit: 'kg', price: 34.99 },
-    { id: 'pasta', label: 'Pasta (El Malika)', unit: 'kg', price: 35.50 },
+    { id: 'eggs', label: 'White eggs (Hyperone)', unit: 'tray of 30', price: 139.95, hyperone: { path: '30-6224001196652', sku: '6224001196652', lo: 30, hi: 600 } },
+    { id: 'rice', label: 'Egyptian rice (El Sa\'a)', unit: 'kg', price: 38.50, hyperone: { path: '1-6224001074004', sku: '6224001074004', lo: 5, hi: 300 } },
+    { id: 'sugar', label: 'Sugar (Al Doha)', unit: 'kg', price: 36.95, hyperone: { path: '750-6223000660003', sku: '6223000660003', lo: 5, hi: 300 } },
+    { id: 'oil', label: 'Sunflower oil (Crystal)', unit: 'litre', price: 123.50, hyperone: { path: '900-6222000506014', sku: '6222000506014', lo: 20, hi: 800 } },
+    { id: 'flour', label: 'Flour (Zamzam)', unit: 'kg', price: 35.95, hyperone: { path: '1-6224000059101', sku: '6224000059101', lo: 5, hi: 300 } },
+    { id: 'pasta', label: 'Pasta (El Matbakh)', unit: 'kg', price: 37.50, hyperone: { path: '1-6223000663738', sku: '6223000663738', lo: 5, hi: 300 } },
   ],
 };
 
@@ -314,6 +314,24 @@ const COMMODITY_READERS = {
   }],
 };
 
+/**
+ * A HyperOne product page carries its data as a Nuxt payload: one JSON array
+ * in which objects point at other entries by index. The product is the object
+ * whose sku resolves to the barcode; its price resolves the same way.
+ */
+async function hyperonePrice(h) {
+  const html = await getText(`https://www.hyperone.com.eg/en/product/${h.path}`);
+  const m = html.match(/<script[^>]*id="__NUXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  if (!m) throw new Error(`hyperone ${h.sku}: no product data on the page`);
+  const arr = JSON.parse(m[1]);
+  for (const o of arr) {
+    if (!o || typeof o !== 'object' || Array.isArray(o) || !('sku' in o) || !('price' in o)) continue;
+    if (String(arr[o.sku]) !== h.sku) continue;
+    return plausible(arr[o.price], h.lo, h.hi, `hyperone ${h.sku}`);
+  }
+  throw new Error(`hyperone ${h.sku}: product not found in the page data`);
+}
+
 const samePrice = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
@@ -327,8 +345,20 @@ async function commodities(current) {
     try { pages[k] = pageText(await getText(url)); } catch (e) { console.warn(`  commodities: ${e.message}`); }
   }));
 
+  const shelf = {};
+  await Promise.all(COMMODITIES.items.filter((i) => i.hyperone).map(async (i) => {
+    try { shelf[i.id] = await hyperonePrice(i.hyperone); } catch (e) { console.warn(`  commodities: ${i.id}: ${e.message}`); }
+  }));
+
   let read = 0;
-  const items = COMMODITIES.items.map((base) => {
+  const items = COMMODITIES.items.map(({ hyperone, ...base }) => {
+    if (hyperone) {
+      const prior = last.get(base.id) || base;
+      if (!(base.id in shelf)) return { ...base, price: prior.price, previous: prior.previous };
+      read += 1;
+      const price = shelf[base.id];
+      return samePrice(price, prior.price) ? { ...base, price, previous: prior.previous } : { ...base, price, previous: prior.price };
+    }
     const prior = last.get(base.id) || base;
     // Typed-in items take their figures from the block above.
     const reader = COMMODITY_READERS[base.id];
@@ -346,7 +376,7 @@ async function commodities(current) {
     }
   });
 
-  console.log(`  commodities: ${read} of ${Object.keys(COMMODITY_READERS).length} read from their pages`);
+  console.log(`  commodities: ${read} of ${Object.keys(COMMODITY_READERS).length + Object.keys(shelf).length + COMMODITIES.items.filter((i) => i.hyperone && !(i.id in shelf)).length} read from their pages`);
   return {
     ...COMMODITIES,
     checked: read ? new Date().toISOString().slice(0, 10) : ((current && current.checked) || COMMODITIES.checked),
@@ -400,4 +430,4 @@ if (require.main === module) {
   main().catch((e) => { console.error(`\n  ${e.message}\n`); process.exit(1); });
 }
 
-module.exports = { depositsBlock };
+module.exports = { depositsBlock, main };

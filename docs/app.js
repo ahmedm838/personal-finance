@@ -829,7 +829,7 @@ function gold24Gram(fallbackUsd) {
   return isNum(ounce) && isNum(fx) ? (ounce / OUNCE) * fx : null;
 }
 
-const market = { snap: null, live: {}, at: 0, loading: null };
+const market = { snap: null, live: {}, at: 0, loading: null, updating: false };
 
 const within = (ms) => (typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(ms) : undefined);
 
@@ -871,10 +871,38 @@ async function loadMarket() {
     liveSpot('BTC'),
     liveFx(),
   ]);
-  if (snap.status === 'fulfilled') market.snap = snap.value;
+  // A snapshot handed back by Refresh can be newer than the published file.
+  if (snap.status === 'fulfilled' && !(market.snap && market.snap.fetched > snap.value.fetched)) market.snap = snap.value;
   const value = (r) => (r.status === 'fulfilled' ? r.value : null);
   market.live = { gold: value(gold), btc: value(btc), fx: value(fx) };
   market.at = Date.now();
+}
+
+/** Redraws the Live Prices tab if it is open. */
+function redrawPrices() {
+  const host = document.getElementById('prices-host');
+  if (host) host.replaceChildren(...pricesBody());
+}
+
+/**
+ * The Refresh button: asks for a fresh price fetch (store shelves, meat
+ * market, oil) and then reloads the live feeds. The fetch runs on GitHub, so
+ * it takes a minute or so.
+ */
+async function updatePrices() {
+  if (market.updating) return;
+  market.updating = true;
+  redrawPrices();
+  try {
+    const { snapshot } = await api('POST', '/api/prices/refresh');
+    if (snapshot) market.snap = snapshot;
+    toast('Prices updated');
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    market.updating = false;
+    await refreshMarket();
+  }
 }
 
 function refreshMarket() {
@@ -968,13 +996,16 @@ function pricesBody() {
   out.push(el('div', { className: 'prices-bar' }, [
     el('span', {
       className: 'muted',
-      textContent: `Checked ${stamp(new Date(market.at).toISOString())} · refreshes every minute while this tab is open`,
+      textContent: market.updating
+        ? 'Updating prices from the stores and markets, about a minute…'
+        : `Checked ${stamp(new Date(market.at).toISOString())} · refreshes every minute while this tab is open`,
     }),
     el('button', {
       type: 'button',
       className: 'btn ghost',
-      textContent: market.loading ? 'Refreshing…' : 'Refresh',
-      onclick: () => { refreshMarket(); },
+      textContent: market.updating || market.loading ? 'Refreshing…' : 'Refresh',
+      disabled: Boolean(market.updating),
+      onclick: () => { updatePrices(); },
     }),
   ]));
 

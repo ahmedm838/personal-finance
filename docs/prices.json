@@ -110,7 +110,7 @@
   },
   "commodities": {
     "checked": "2026-12-16",
-    "note": "Consumer prices. Meat and chicken from meatmasr.com, read every two hours; eggs to pasta are Carrefour Egypt shelf prices and steel and cement market prices, both updated by hand. Prices vary by area and shop",
+    "note": "Consumer prices. Eggs to pasta are HyperOne shelf prices and meat and chicken market prices from meatmasr.com, both read every two hours and on Refresh; steel and cement are updated by hand. Prices vary by area and shop",
     "items": [
       {
         "id": "rebar",
@@ -146,21 +146,21 @@
       },
       {
         "id": "eggs",
-        "label": "White eggs (Royal)",
+        "label": "White eggs (Hyperone)",
         "unit": "tray of 30",
-        "price": 132.99
+        "price": 139.95
       },
       {
         "id": "rice",
-        "label": "Egyptian rice (El Doha)",
+        "label": "Egyptian rice (El Sa'a)",
         "unit": "kg",
-        "price": 39.99
+        "price": 38.5
       },
       {
         "id": "sugar",
-        "label": "White sugar (Rehana)",
+        "label": "Sugar (Al Doha)",
         "unit": "kg",
-        "price": 29.99
+        "price": 36.95
       },
       {
         "id": "oil",
@@ -170,15 +170,15 @@
       },
       {
         "id": "flour",
-        "label": "Flour (Rehana)",
+        "label": "Flour (Zamzam)",
         "unit": "kg",
-        "price": 34.99
+        "price": 35.95
       },
       {
         "id": "pasta",
-        "label": "Pasta (El Malika)",
+        "label": "Pasta (El Matbakh)",
         "unit": "kg",
-        "price": 35.5
+        "price": 37.5
       }
     ]
   },

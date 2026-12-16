@@ -478,6 +478,42 @@ const routes = [
     persist();
     return payload();
   }],
+  // Refresh on Live Prices: run the price workflow on GitHub, wait for it,
+  // and hand back the snapshot it wrote. Pages itself can take minutes to
+  // publish the new file, so the snapshot is read from the repo directly.
+  ['POST', /^\/api\/prices\/refresh$/, async () => {
+    requireAuth();
+    if (!token) throw new ApiError(400, 'Connect GitHub first: the button is in the header.');
+    const base = `/repos/${REPO.owner}/${REPO.repo}/actions/workflows/prices.yml`;
+    const since = Date.now() - 5000;
+    try {
+      await gh(`${base}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: REPO.branch }) });
+    } catch (e) {
+      if (e.status === 403 || e.status === 404) {
+        throw new ApiError(403, 'Your GitHub token cannot start the price update. Edit the token on GitHub and give it Actions: Read and write.');
+      }
+      throw new ApiError(e.status || 400, e.message);
+    }
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const deadline = Date.now() + 4 * 60 * 1000;
+    let run = null;
+    while (Date.now() < deadline) {
+      await sleep(5000);
+      const list = await gh(`${base}/runs?event=workflow_dispatch&per_page=5&t=${Date.now()}`, { cache: 'no-store' });
+      run = (list.workflow_runs || []).find((r) => Date.parse(r.created_at) >= since) || null;
+      if (run && run.status === 'completed') break;
+    }
+    if (!run || run.status !== 'completed') throw new ApiError(504, 'The price update is taking longer than usual. Try Refresh again in a minute.');
+    if (run.conclusion !== 'success') throw new ApiError(502, `The price update ${run.conclusion || 'failed'} on GitHub.`);
+
+    const res = await realFetch(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/docs/prices.json?ref=${REPO.branch}&t=${Date.now()}`, {
+      cache: 'no-store',
+      headers: { Accept: 'application/vnd.github.raw', Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new ApiError(res.status, 'Could not read the new prices from GitHub.');
+    return { snapshot: await res.json() };
+  }],
 ];
 
 function reply(status, body) {
