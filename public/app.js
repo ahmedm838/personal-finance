@@ -707,21 +707,31 @@ function renderBalance() {
   const frag = document.createDocumentFragment();
 
 
-  frag.append(el('div', { className: 'cards' }, [
-    card('Capital paid', whole(s.capitalPaid)),
+  // Monthly figures: what is left of earnings once expenses are paid.
+  const savings = d.monthlyEarnings - d.expensesTotal;
+
+  if (!market.at && !market.loading) refreshMarket();
+
+  frag.append(el('div', { className: 'cards cards-row' }, [
     card('Total assets', whole(b.totals.assets)),
     card('Total liabilities', whole(b.totals.liabilities)),
     card('Equity', whole(s.equity)),
+    card('Capital paid', whole(s.capitalPaid)),
     card('Profit & loss', whole(s.profit), s.profit >= 0 ? 'pos' : 'neg'),
     card('Return on capital', wholePercent(s.overYears), s.overYears >= 0 ? 'pos' : 'neg'),
     card('Years tracked', s.years.toFixed(1)),
     card('Average per year', wholePercent(s.averagePerYear)),
-    card('USD Ex. Rate', rate(d.usdRate)),
-    card('EUR Ex. Rate', rate(d.eurRate)),
+  ]));
+
+  frag.append(el('div', { className: 'cards cards-row' }, [
     card('Earnings', whole(d.monthlyEarnings)),
     card('Expenses', whole(d.expensesTotal)),
+    card('Savings', whole(savings), savings >= 0 ? 'pos' : 'neg'),
+    card('Annual savings', whole(savings * 12), savings >= 0 ? 'pos' : 'neg'),
     card('Deposits (EGP)', whole(d.egpDeposits)),
     card('Deposits (USD)', whole(d.usdDeposits)),
+    card('USD Ex. Rate', rate(d.usdRate)),
+    card('Gold 24K / gram', whole(gold24Gram(d.usdRate)) || '—'),
   ]));
 
   frag.append(el('p', {
@@ -811,6 +821,14 @@ const FX_CODES = [
 const OUNCE = 31.1034768; // grams in a troy ounce
 const PRICE_REFRESH = 60 * 1000;
 
+/** EGP per gram of 24K: world spot × the dollar rate (live, else the given fallback). */
+function gold24Gram(fallbackUsd) {
+  const v = marketView();
+  const fx = v.fx && v.fx.rates ? v.fx.rates.usd : fallbackUsd;
+  const ounce = v.gold ? v.gold.usd : null;
+  return isNum(ounce) && isNum(fx) ? (ounce / OUNCE) * fx : null;
+}
+
 const market = { snap: null, live: {}, at: 0, loading: null };
 
 const within = (ms) => (typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(ms) : undefined);
@@ -868,7 +886,7 @@ function refreshMarket() {
       const host = document.getElementById('prices-host');
       if (host) host.replaceChildren(...pricesBody());
       // The 2014-2026 table quotes the same figures, so it redraws too.
-      else if (state && activeTab === 'macro' && !$('#app').hidden) render();
+      else if (state && (activeTab === 'macro' || activeTab === 'balance-sheet') && !$('#app').hidden) render();
     });
   return market.loading;
 }
