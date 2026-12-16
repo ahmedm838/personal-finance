@@ -922,17 +922,6 @@ const pct = (v, none = '—') => {
   return `${Number.isInteger(v) ? v.toFixed(2) : v}%`;
 };
 
-/** ▲ 1.25% / ▼ 0.40%, coloured; blank when there is nothing to compare to. */
-function change(now, before) {
-  if (!isNum(now) || !isNum(before) || before === 0) return el('span', { className: 'chg' });
-  const pct = ((now - before) / before) * 100;
-  if (Math.abs(pct) < 0.005) return el('span', { className: 'chg', textContent: '0.00%' });
-  return el('span', {
-    className: `chg ${pct > 0 ? 'up' : 'down'}`,
-    textContent: `${pct > 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(2)}%`,
-  });
-}
-
 function priceTable(title, columns, rows, note) {
   const cell = (v, num) => el('td', { className: num ? 'num' : '' }, el('span', { className: 'ro' }, [].concat(v)));
   return el('section', { className: 'panel' }, [
@@ -950,7 +939,6 @@ function pricesBody() {
 
   const v = marketView();
   const usdEgp = v.fx && v.fx.rates ? v.fx.rates.usd : null;
-  const prev = (v.fx && v.fx.previous) || {};
   const ounceUsd = v.gold ? v.gold.usd : null;
   const gram24 = isNum(ounceUsd) && isNum(usdEgp) ? (ounceUsd / OUNCE) * usdEgp : null;
   const karat = (k) => (isNum(gram24) ? gram24 * (k / 24) : null);
@@ -994,13 +982,12 @@ function pricesBody() {
     ? `World spot × the market dollar rate, before workmanship and stamp, so shop prices run a little different. Spot as of ${stamp(v.gold.at)}.`
     : 'Gold price unavailable right now.'));
 
-  cols.push(priceTable('Exchange rates', ['Currency', 'EGP', 'Day'], [
+  cols.push(priceTable('Exchange rates', ['Currency', 'EGP'], [
     ...FX_CODES.map(([c, name]) => {
       const now = v.fx && v.fx.rates ? v.fx.rates[c] : null;
-      return [`${name} (${c.toUpperCase()})`, egp(now, c === 'kwd' ? 2 : 4).replace(' EGP', ''), change(now, prev[c])];
+      return [`${name} (${c.toUpperCase()})`, egp(now, c === 'kwd' ? 2 : 4).replace(' EGP', '')];
     }),
-    ['EUR / USD', v.fx && v.fx.rates ? (v.fx.rates.eur / v.fx.rates.usd).toFixed(4) : '—',
-      change(v.fx && v.fx.rates ? v.fx.rates.eur / v.fx.rates.usd : null, prev.eur && prev.usd ? prev.eur / prev.usd : null)],
+    ['EUR / USD', v.fx && v.fx.rates ? (v.fx.rates.eur / v.fx.rates.usd).toFixed(4) : '—'],
   ], v.fx
     ? `${v.fx.source}, ${asDate(v.fx.date)}. Bank buy and sell prices sit either side of this.`
     : 'Exchange rates unavailable right now.'));
@@ -1008,11 +995,11 @@ function pricesBody() {
   const oilRows = v.oil
     ? ['brent', 'wti', 'natgas'].filter((k) => v.oil[k]).map((k) => {
       const o = v.oil[k];
-      return [`${o.label} / ${o.unit}`, usd(o.usd), change(o.usd, o.previous)];
+      return [`${o.label} / ${o.unit}`, usd(o.usd)];
     })
     : [];
-  if (v.btc) oilRows.push(['Bitcoin', usd(v.btc.usd, 0), el('span', { className: 'chg' })]);
-  cols.push(priceTable('Oil & world markets', ['Market', 'USD', 'Day'], oilRows.length ? oilRows : [['Not published yet', '—', '']],
+  if (v.btc) oilRows.push(['Bitcoin', usd(v.btc.usd, 0)]);
+  cols.push(priceTable('Oil & world markets', ['Market', 'USD'], oilRows.length ? oilRows : [['Not published yet', '—']],
     v.oil
       ? `Oil is futures prices, ${v.oil.brent ? `${v.oil.brent.source}, ` : ''}as of ${stamp((v.oil.brent || {}).at)}; refreshed every two hours.${v.oil.stale ? ' The last fetch failed, so these may be old.' : ''}`
       : 'Oil prices appear once the scheduled price fetch has run.'));
