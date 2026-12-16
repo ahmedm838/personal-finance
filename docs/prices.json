@@ -1,10 +1,10 @@
 {
-  "fetched": "2026-12-16T16:39:32.897Z",
+  "fetched": "2026-12-16T16:50:56.371Z",
   "metals": {
     "source": "gold-api.com spot",
     "gold": {
-      "usd": 3615.8799,
-      "at": "2026-12-16T16:39:05Z"
+      "usd": 3623.48,
+      "at": "2026-12-16T16:50:35Z"
     }
   },
   "fx": {
@@ -31,33 +31,33 @@
     "brent": {
       "label": "Brent crude",
       "unit": "barrel",
-      "usd": 84,
+      "usd": 84.01,
       "previous": 81.78,
-      "at": "2026-12-16T16:29:24.000Z",
+      "at": "2026-12-16T16:40:48.000Z",
       "source": "Yahoo Finance"
     },
     "wti": {
       "label": "WTI crude",
       "unit": "barrel",
-      "usd": 77.87,
+      "usd": 77.86,
       "previous": 76.08,
-      "at": "2026-12-16T16:29:32.000Z",
+      "at": "2026-12-16T16:40:54.000Z",
       "source": "Yahoo Finance"
     },
     "natgas": {
       "label": "Natural gas (Henry Hub)",
       "unit": "MMBtu",
-      "usd": 3.961,
+      "usd": 3.938,
       "previous": 3.852,
-      "at": "2026-12-16T16:29:31.000Z",
+      "at": "2026-12-16T16:40:53.000Z",
       "source": "Yahoo Finance"
     }
   },
   "crypto": {
     "source": "gold-api.com",
     "btc": {
-      "usd": 42572.1094,
-      "at": "2026-12-16T16:39:06Z"
+      "usd": 42733.75,
+      "at": "2026-12-16T16:50:36Z"
     }
   },
   "fuel": {
