@@ -348,10 +348,12 @@ const tables = {
   Macro: {
     label: 'Egypt 2014 vs 2026',
     columns: [
-      { key: 'metric', label: 'Metric', type: 'text' },
-      { key: 'y2014', label: 'Year 2014', type: 'number' },
-      { key: 'y2026', label: 'Year 2026', type: 'number' },
-      { key: 'multiplier', label: 'Change', type: 'number', computed: true },
+      { key: 'metric', label: 'Metric', type: 'text', width: 330 },
+      { key: 'y2014', label: 'Year 2014', type: 'number', width: 100 },
+      { key: 'y2026', label: 'Year 2026', type: 'number', width: 100 },
+      // (2026 - 2014) / 2014, so -12% is a fall and +250% is three and a half times.
+      { key: 'multiplier', label: 'Change %', type: 'percent', signed: true, computed: true, width: 110 },
+      // No width: Remarks takes whatever room the other columns leave.
       { key: 'remarks', label: 'Remarks', type: 'text' },
     ],
   },

@@ -38,7 +38,9 @@ const fmt = {
 const display = (col, v) => {
   if (col.whole) return whole(v);
   if (col.fixedPercent !== undefined) return isNum(v) ? `${(v * 100).toFixed(col.fixedPercent)}%` : '';
-  return (fmt[col.type] || fmt.text)(v);
+  const text = (fmt[col.type] || fmt.text)(v);
+  // A change reads as a rise or a fall, so a rise carries its plus sign.
+  return col.signed && isNum(v) && v > 0 ? `+${text}` : text;
 };
 const whole = (v) => (isNum(v) ? Math.round(v).toLocaleString('en-US') : '');
 const wholePercent = (v) => (isNum(v) ? `${Math.round(v * 100).toLocaleString('en-US')}%` : '');
