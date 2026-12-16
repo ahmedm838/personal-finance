@@ -47,11 +47,11 @@ const FUEL = {
  */
 const COMMODITIES = {
   checked: '2026-12-16',
-  note: 'Average retail prices from the Cabinet price portal (IDSC); chicken from the poultry exchange, shop price. Prices vary by area and shop',
+  note: 'Consumer prices: steel and cement as sold to the public, meat and chicken at butchers and shops, groceries from the Cabinet price portal (IDSC). Updated daily; prices vary by area and shop',
   items: [
-    { id: 'rebar', label: 'Rebar steel (Ezz)', unit: 'ton', price: 41321.78 },
-    { id: 'cement', label: 'Grey cement', unit: 'ton', price: 4121.95 },
-    { id: 'beef', label: 'Beef (kandouz)', unit: 'kg', price: 443 },
+    { id: 'rebar', label: 'Rebar steel (Ezz), incl. VAT', unit: 'ton', price: 43000, previous: 41321.78 },
+    { id: 'cement', label: 'Grey cement, to consumer', unit: 'ton', price: 4200, previous: 4121.95 },
+    { id: 'beef', label: 'Beef (kandouz), butcher', unit: 'kg', price: [450, 480], previous: 443 },
     { id: 'chicken', label: 'White chicken', unit: 'kg', price: [70, 80] },
     { id: 'eggs', label: 'Eggs', unit: 'tray of 30', price: 122.35, previous: 123.56 },
     { id: 'rice', label: 'Rice, packed', unit: 'kg', price: 34.70, previous: 34.97 },

@@ -110,25 +110,31 @@
   },
   "commodities": {
     "checked": "2026-12-16",
-    "note": "Average retail prices from the Cabinet price portal (IDSC); chicken from the poultry exchange, shop price. Prices vary by area and shop",
+    "note": "Consumer prices: steel and cement as sold to the public, meat and chicken at butchers and shops, groceries from the Cabinet price portal (IDSC). Updated daily; prices vary by area and shop",
     "items": [
       {
         "id": "rebar",
-        "label": "Rebar steel (Ezz)",
+        "label": "Rebar steel (Ezz), incl. VAT",
         "unit": "ton",
-        "price": 41321.78
+        "price": 43000,
+        "previous": 41321.78
       },
       {
         "id": "cement",
-        "label": "Grey cement",
+        "label": "Grey cement, to consumer",
         "unit": "ton",
-        "price": 4121.95
+        "price": 4200,
+        "previous": 4121.95
       },
       {
         "id": "beef",
-        "label": "Beef (kandouz)",
+        "label": "Beef (kandouz), butcher",
         "unit": "kg",
-        "price": 443
+        "price": [
+          450,
+          480
+        ],
+        "previous": 443
       },
       {
         "id": "chicken",
