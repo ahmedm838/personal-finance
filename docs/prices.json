@@ -1,10 +1,10 @@
 {
-  "fetched": "2026-12-16T16:50:56.371Z",
+  "fetched": "2026-12-16T19:05:16.018Z",
   "metals": {
     "source": "gold-api.com spot",
     "gold": {
-      "usd": 3623.48,
-      "at": "2026-12-16T16:50:35Z"
+      "usd": 3632.8701,
+      "at": "2026-12-16T19:05:06Z"
     }
   },
   "fx": {
@@ -31,33 +31,33 @@
     "brent": {
       "label": "Brent crude",
       "unit": "barrel",
-      "usd": 84.01,
+      "usd": 84.78,
       "previous": 81.78,
-      "at": "2026-12-16T16:40:48.000Z",
+      "at": "2026-12-16T18:54:38.000Z",
       "source": "Yahoo Finance"
     },
     "wti": {
       "label": "WTI crude",
       "unit": "barrel",
-      "usd": 77.86,
+      "usd": 78.47,
       "previous": 76.08,
-      "at": "2026-12-16T16:40:54.000Z",
+      "at": "2026-12-16T18:55:10.000Z",
       "source": "Yahoo Finance"
     },
     "natgas": {
       "label": "Natural gas (Henry Hub)",
       "unit": "MMBtu",
-      "usd": 3.938,
+      "usd": 3.907,
       "previous": 3.852,
-      "at": "2026-12-16T16:40:53.000Z",
+      "at": "2026-12-16T18:55:10.000Z",
       "source": "Yahoo Finance"
     }
   },
   "crypto": {
     "source": "gold-api.com",
     "btc": {
-      "usd": 42733.75,
-      "at": "2026-12-16T16:50:36Z"
+      "usd": 43401.4688,
+      "at": "2026-12-16T19:05:06Z"
     }
   },
   "fuel": {
@@ -154,7 +154,8 @@
         "id": "rice",
         "label": "Egyptian rice (El Sa'a)",
         "unit": "kg",
-        "price": 38.5
+        "price": 35.95,
+        "previous": 38.5
       },
       {
         "id": "sugar",
