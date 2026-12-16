@@ -110,7 +110,7 @@
   },
   "commodities": {
     "checked": "2026-12-16",
-    "note": "Consumer prices. Steel and cement from altkia.com, meat, chicken and eggs from meatmasr.com, both read every two hours; groceries from the Cabinet price portal (IDSC). Prices vary by area and shop",
+    "note": "Consumer prices. Meat and chicken from meatmasr.com, read every two hours; eggs to pasta are Carrefour Egypt shelf prices and steel and cement market prices, both updated by hand. Prices vary by area and shop",
     "items": [
       {
         "id": "rebar",
@@ -146,46 +146,39 @@
       },
       {
         "id": "eggs",
-        "label": "White eggs",
+        "label": "White eggs (Royal)",
         "unit": "tray of 30",
-        "price": [
-          101,
-          117
-        ]
+        "price": 132.99
       },
       {
         "id": "rice",
-        "label": "Rice, packed",
+        "label": "Egyptian rice (El Doha)",
         "unit": "kg",
-        "price": 34.95,
-        "previous": 34.7
+        "price": 39.99
       },
       {
         "id": "sugar",
-        "label": "Sugar, packed",
+        "label": "White sugar (Rehana)",
         "unit": "kg",
-        "price": 36.77,
-        "previous": 35.76
+        "price": 29.99
       },
       {
         "id": "oil",
-        "label": "Sunflower oil",
+        "label": "Sunflower oil (Crystal)",
         "unit": "litre",
-        "price": 104.58,
-        "previous": 116.3
+        "price": 123.5
       },
       {
         "id": "flour",
-        "label": "Flour, packed",
+        "label": "Flour (Rehana)",
         "unit": "kg",
-        "price": 29.86,
-        "previous": 29.62
+        "price": 34.99
       },
       {
         "id": "pasta",
-        "label": "Pasta, packed",
+        "label": "Pasta (El Malika)",
         "unit": "kg",
-        "price": 30.31
+        "price": 35.5
       }
     ]
   },

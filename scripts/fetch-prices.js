@@ -40,26 +40,26 @@ const FUEL = {
 };
 
 /**
- * Everyday commodity prices in Egypt. Steel, cement, meat, chicken and eggs
- * are read from public price pages on every run (see commodities() below);
- * the figures here are the fallback when a page cannot be read. Groceries
- * have no page a script can read, so they are typed in from the Cabinet's
- * price portal (IDSC) as the news reports it. A price may be [low, high].
+ * Everyday commodity prices in Egypt. Meat and chicken are read from
+ * meatmasr.com on every run (see commodities() below); the figures here are
+ * the fallback when the page cannot be read. Steel, cement and groceries have
+ * no page that lets a script read them, so they are typed in: steel and cement
+ * as sold to consumers, eggs to pasta at Carrefour Egypt's online shelf price. A price may be [low, high].
  */
 const COMMODITIES = {
   checked: '2026-12-16',
-  note: 'Consumer prices. Steel and cement from altkia.com, meat, chicken and eggs from meatmasr.com, both read every two hours; groceries from the Cabinet price portal (IDSC). Prices vary by area and shop',
+  note: 'Consumer prices. Meat and chicken from meatmasr.com, read every two hours; eggs to pasta are Carrefour Egypt shelf prices and steel and cement market prices, both updated by hand. Prices vary by area and shop',
   items: [
     { id: 'rebar', label: 'Rebar steel (Ezz), incl. VAT', unit: 'ton', price: 43000, previous: 41321.78 },
     { id: 'cement', label: 'Grey cement, to consumer', unit: 'ton', price: 4200, previous: 4121.95 },
     { id: 'beef', label: 'Beef (kandouz), butcher', unit: 'kg', price: [413, 473] },
     { id: 'chicken', label: 'White chicken, shop', unit: 'kg', price: [85, 91] },
-    { id: 'eggs', label: 'White eggs', unit: 'tray of 30', price: [101, 117] },
-    { id: 'rice', label: 'Rice, packed', unit: 'kg', price: 34.95, previous: 34.70 },
-    { id: 'sugar', label: 'Sugar, packed', unit: 'kg', price: 36.77, previous: 35.76 },
-    { id: 'oil', label: 'Sunflower oil', unit: 'litre', price: 104.58, previous: 116.30 },
-    { id: 'flour', label: 'Flour, packed', unit: 'kg', price: 29.86, previous: 29.62 },
-    { id: 'pasta', label: 'Pasta, packed', unit: 'kg', price: 30.31 },
+    { id: 'eggs', label: 'White eggs (Royal)', unit: 'tray of 30', price: 132.99 },
+    { id: 'rice', label: 'Egyptian rice (El Doha)', unit: 'kg', price: 39.99 },
+    { id: 'sugar', label: 'White sugar (Rehana)', unit: 'kg', price: 29.99 },
+    { id: 'oil', label: 'Sunflower oil (Crystal)', unit: 'litre', price: 123.50 },
+    { id: 'flour', label: 'Flour (Rehana)', unit: 'kg', price: 34.99 },
+    { id: 'pasta', label: 'Pasta (El Malika)', unit: 'kg', price: 35.50 },
   ],
 };
 
@@ -288,44 +288,29 @@ function numbersAfter(text, label, count, gap = 25) {
   return nums;
 }
 
+/** The first mention of `label` followed closely by `count` figures: a table row, not prose. */
+function rowAfter(text, label, count, gap = 15) {
+  for (let at = text.indexOf(label); at >= 0; at = text.indexOf(label, at + 1)) {
+    try { return numbersAfter(text.slice(at), label, count, gap); } catch { /* prose or another row: try the next */ }
+  }
+  throw new Error(`no table row for "${label}"`);
+}
+
 const COMMODITY_PAGES = {
-  steel: 'https://www.altkia.com/iron-price-today/',
-  cement: 'https://www.altkia.com/cement-prices-today/',
   meat: 'https://www.meatmasr.com/',
 };
 
 /** Each reader returns a price (a number or [low, high]) from its page's text. */
 const COMMODITY_READERS = {
-  rebar: ['steel', (t) => plausible(numbersAfter(t, 'سعر حديد عز', 1)[0], 15000, 150000, 'Ezz rebar')],
-  cement: ['cement', (t) => {
-    // The page lists cement by brand; the consumer price is the average of the brands it gives.
-    const labels = ['أسمنت السويس', 'أسمنت حلوان', 'أسمنت العسكري', 'أسمنت المسلح', 'أسمنت السخنة', 'أسمنت طرة'];
-    const found = [];
-    for (const l of labels) {
-      try { found.push(plausible(numbersAfter(t, l, 1, 40)[0], 1500, 15000, l)); } catch { /* brand not listed */ }
-    }
-    if (!found.length) throw new Error('no cement brand prices on the page');
-    return round(found.reduce((a, b) => a + b, 0) / found.length, 0);
-  }],
   beef: ['meat', (t) => {
-    const [lo, hi] = numbersAfter(t, 'اللحم الكندوز', 2);
+    const [lo, hi] = rowAfter(t, 'اللحم الكندوز', 2);
     return [plausible(lo, 100, 2000, 'beef'), plausible(hi, 100, 2000, 'beef')];
   }],
   chicken: ['meat', (t) => {
-    // "الفراخ البيضاء تسليم المزرعة" is the farm price; the shop price is the
-    // row whose label is followed straight away by its unit and figures.
-    const label = 'الفراخ البيضاء';
-    for (let at = t.indexOf(label); at >= 0; at = t.indexOf(label, at + 1)) {
-      try {
-        const [lo, hi] = numbersAfter(t.slice(at), label, 2, 12);
-        return [plausible(lo, 20, 400, 'chicken'), plausible(hi, 20, 400, 'chicken')];
-      } catch { /* the farm row, or a mention in the text: try the next */ }
-    }
-    throw new Error('no shop price for white chicken');
-  }],
-  eggs: ['meat', (t) => {
-    const [lo, hi] = numbersAfter(t, 'البيض الأبيض', 2, 30);
-    return [plausible(lo, 30, 600, 'eggs'), plausible(hi, 30, 600, 'eggs')];
+    // "الفراخ البيضاء تسليم المزرعة" is the farm price; rowAfter skips it, as
+    // words, not figures, follow the label there.
+    const [lo, hi] = rowAfter(t, 'الفراخ البيضاء', 2);
+    return [plausible(lo, 20, 400, 'chicken'), plausible(hi, 20, 400, 'chicken')];
   }],
 };
 
