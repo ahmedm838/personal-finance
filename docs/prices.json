@@ -110,7 +110,7 @@
   },
   "commodities": {
     "checked": "2026-12-16",
-    "note": "Consumer prices: steel and cement as sold to the public, meat and chicken at butchers and shops, groceries from the Cabinet price portal (IDSC). Updated daily; prices vary by area and shop",
+    "note": "Consumer prices. Steel and cement from altkia.com, meat, chicken and eggs from meatmasr.com, both read every two hours; groceries from the Cabinet price portal (IDSC). Prices vary by area and shop",
     "items": [
       {
         "id": "rebar",
@@ -131,61 +131,61 @@
         "label": "Beef (kandouz), butcher",
         "unit": "kg",
         "price": [
-          450,
-          480
-        ],
-        "previous": 443
+          413,
+          473
+        ]
       },
       {
         "id": "chicken",
-        "label": "White chicken",
+        "label": "White chicken, shop",
         "unit": "kg",
         "price": [
-          70,
-          80
+          85,
+          91
         ]
       },
       {
         "id": "eggs",
-        "label": "Eggs",
+        "label": "White eggs",
         "unit": "tray of 30",
-        "price": 122.35,
-        "previous": 123.56
+        "price": [
+          101,
+          117
+        ]
       },
       {
         "id": "rice",
         "label": "Rice, packed",
         "unit": "kg",
-        "price": 34.7,
-        "previous": 34.97
+        "price": 34.95,
+        "previous": 34.7
       },
       {
         "id": "sugar",
         "label": "Sugar, packed",
         "unit": "kg",
-        "price": 35.76,
-        "previous": 34.73
+        "price": 36.77,
+        "previous": 35.76
       },
       {
         "id": "oil",
         "label": "Sunflower oil",
         "unit": "litre",
-        "price": 116.3,
-        "previous": 111.08
+        "price": 104.58,
+        "previous": 116.3
       },
       {
         "id": "flour",
         "label": "Flour, packed",
         "unit": "kg",
-        "price": 29.62,
-        "previous": 27.96
+        "price": 29.86,
+        "previous": 29.62
       },
       {
         "id": "pasta",
-        "label": "Pasta, loose",
+        "label": "Pasta, packed",
         "unit": "kg",
-        "price": 28.86,
-        "previous": 28.32
+        "price": 30.31
       }
     ]
   },

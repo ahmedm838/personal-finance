@@ -40,25 +40,26 @@ const FUEL = {
 };
 
 /**
- * Everyday commodity prices in Egypt. Retail averages from the Cabinet's
- * local price portal (IDSC, بوابة الأسعار المحلية والعالمية) and the poultry
- * exchange, typed in like fuel. Update `price`, move the old figure to
- * `previous`, and set `checked` when refreshing. A price may be [low, high].
+ * Everyday commodity prices in Egypt. Steel, cement, meat, chicken and eggs
+ * are read from public price pages on every run (see commodities() below);
+ * the figures here are the fallback when a page cannot be read. Groceries
+ * have no page a script can read, so they are typed in from the Cabinet's
+ * price portal (IDSC) as the news reports it. A price may be [low, high].
  */
 const COMMODITIES = {
   checked: '2026-12-16',
-  note: 'Consumer prices: steel and cement as sold to the public, meat and chicken at butchers and shops, groceries from the Cabinet price portal (IDSC). Updated daily; prices vary by area and shop',
+  note: 'Consumer prices. Steel and cement from altkia.com, meat, chicken and eggs from meatmasr.com, both read every two hours; groceries from the Cabinet price portal (IDSC). Prices vary by area and shop',
   items: [
     { id: 'rebar', label: 'Rebar steel (Ezz), incl. VAT', unit: 'ton', price: 43000, previous: 41321.78 },
     { id: 'cement', label: 'Grey cement, to consumer', unit: 'ton', price: 4200, previous: 4121.95 },
-    { id: 'beef', label: 'Beef (kandouz), butcher', unit: 'kg', price: [450, 480], previous: 443 },
-    { id: 'chicken', label: 'White chicken', unit: 'kg', price: [70, 80] },
-    { id: 'eggs', label: 'Eggs', unit: 'tray of 30', price: 122.35, previous: 123.56 },
-    { id: 'rice', label: 'Rice, packed', unit: 'kg', price: 34.70, previous: 34.97 },
-    { id: 'sugar', label: 'Sugar, packed', unit: 'kg', price: 35.76, previous: 34.73 },
-    { id: 'oil', label: 'Sunflower oil', unit: 'litre', price: 116.30, previous: 111.08 },
-    { id: 'flour', label: 'Flour, packed', unit: 'kg', price: 29.62, previous: 27.96 },
-    { id: 'pasta', label: 'Pasta, loose', unit: 'kg', price: 28.86, previous: 28.32 },
+    { id: 'beef', label: 'Beef (kandouz), butcher', unit: 'kg', price: [413, 473] },
+    { id: 'chicken', label: 'White chicken, shop', unit: 'kg', price: [85, 91] },
+    { id: 'eggs', label: 'White eggs', unit: 'tray of 30', price: [101, 117] },
+    { id: 'rice', label: 'Rice, packed', unit: 'kg', price: 34.95, previous: 34.70 },
+    { id: 'sugar', label: 'Sugar, packed', unit: 'kg', price: 36.77, previous: 35.76 },
+    { id: 'oil', label: 'Sunflower oil', unit: 'litre', price: 104.58, previous: 116.30 },
+    { id: 'flour', label: 'Flour, packed', unit: 'kg', price: 29.86, previous: 29.62 },
+    { id: 'pasta', label: 'Pasta, packed', unit: 'kg', price: 30.31 },
   ],
 };
 
@@ -259,6 +260,115 @@ async function oil() {
   return out;
 }
 
+// --- Commodities: public Egyptian price pages ------------------------------
+
+/** Page text with tags gone, Arabic-Indic digits made Western, and spaces collapsed. */
+function pageText(html) {
+  return html
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;/g, ' ')
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[٬،]/g, ',')
+    .replace(/\s+/g, ' ');
+}
+
+/**
+ * The first `count` numbers after a label. `gap` is how much text may sit
+ * between the label and the first number (a unit such as "(الكيلو)").
+ */
+function numbersAfter(text, label, count, gap = 25) {
+  const at = text.indexOf(label);
+  if (at < 0) throw new Error(`"${label}" not on the page`);
+  const after = text.slice(at + label.length, at + label.length + 200);
+  const lead = after.search(/\d/);
+  if (lead < 0 || lead > gap) throw new Error(`no price after "${label}" (page text: ${after.slice(0, 80)})`);
+  const nums = (after.slice(lead).match(/\d[\d,]*(?:\.\d+)?/g) || []).slice(0, count).map((n) => Number(n.replace(/,/g, '')));
+  if (nums.length < count) throw new Error(`too few figures after "${label}"`);
+  return nums;
+}
+
+const COMMODITY_PAGES = {
+  steel: 'https://www.altkia.com/iron-price-today/',
+  cement: 'https://www.altkia.com/cement-prices-today/',
+  meat: 'https://www.meatmasr.com/',
+};
+
+/** Each reader returns a price (a number or [low, high]) from its page's text. */
+const COMMODITY_READERS = {
+  rebar: ['steel', (t) => plausible(numbersAfter(t, 'سعر حديد عز', 1)[0], 15000, 150000, 'Ezz rebar')],
+  cement: ['cement', (t) => {
+    // The page lists cement by brand; the consumer price is the average of the brands it gives.
+    const labels = ['أسمنت السويس', 'أسمنت حلوان', 'أسمنت العسكري', 'أسمنت المسلح', 'أسمنت السخنة', 'أسمنت طرة'];
+    const found = [];
+    for (const l of labels) {
+      try { found.push(plausible(numbersAfter(t, l, 1, 40)[0], 1500, 15000, l)); } catch { /* brand not listed */ }
+    }
+    if (!found.length) throw new Error('no cement brand prices on the page');
+    return round(found.reduce((a, b) => a + b, 0) / found.length, 0);
+  }],
+  beef: ['meat', (t) => {
+    const [lo, hi] = numbersAfter(t, 'اللحم الكندوز', 2);
+    return [plausible(lo, 100, 2000, 'beef'), plausible(hi, 100, 2000, 'beef')];
+  }],
+  chicken: ['meat', (t) => {
+    // "الفراخ البيضاء تسليم المزرعة" is the farm price; the shop price is the
+    // row whose label is followed straight away by its unit and figures.
+    const label = 'الفراخ البيضاء';
+    for (let at = t.indexOf(label); at >= 0; at = t.indexOf(label, at + 1)) {
+      try {
+        const [lo, hi] = numbersAfter(t.slice(at), label, 2, 12);
+        return [plausible(lo, 20, 400, 'chicken'), plausible(hi, 20, 400, 'chicken')];
+      } catch { /* the farm row, or a mention in the text: try the next */ }
+    }
+    throw new Error('no shop price for white chicken');
+  }],
+  eggs: ['meat', (t) => {
+    const [lo, hi] = numbersAfter(t, 'البيض الأبيض', 2, 30);
+    return [plausible(lo, 30, 600, 'eggs'), plausible(hi, 30, 600, 'eggs')];
+  }],
+};
+
+const samePrice = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Today's commodity prices. An item keeps its last published price when its
+ * page cannot be read, and its "previous" moves only when the price does.
+ */
+async function commodities(current) {
+  const last = new Map(((current && current.items) || COMMODITIES.items).map((i) => [i.id, i]));
+  const pages = {};
+  await Promise.all(Object.entries(COMMODITY_PAGES).map(async ([k, url]) => {
+    try { pages[k] = pageText(await getText(url)); } catch (e) { console.warn(`  commodities: ${e.message}`); }
+  }));
+
+  let read = 0;
+  const items = COMMODITIES.items.map((base) => {
+    const prior = last.get(base.id) || base;
+    // Typed-in items take their figures from the block above.
+    const reader = COMMODITY_READERS[base.id];
+    if (!reader) return base;
+    const text = pages[reader[0]];
+    if (!text) return { ...base, price: prior.price, previous: prior.previous };
+    try {
+      const price = reader[1](text);
+      read += 1;
+      if (samePrice(price, prior.price)) return { ...base, price, previous: prior.previous };
+      return { ...base, price, previous: prior.price };
+    } catch (e) {
+      console.warn(`  commodities: ${base.id}: ${e.message}`);
+      return { ...base, price: prior.price, previous: prior.previous };
+    }
+  });
+
+  console.log(`  commodities: ${read} of ${Object.keys(COMMODITY_READERS).length} read from their pages`);
+  return {
+    ...COMMODITIES,
+    checked: read ? new Date().toISOString().slice(0, 10) : ((current && current.checked) || COMMODITIES.checked),
+    items,
+  };
+}
+
 // --- Assemble ----------------------------------------------------------------
 
 async function main() {
@@ -279,7 +389,7 @@ async function main() {
     }
   }
   next.fuel = FUEL;
-  next.commodities = COMMODITIES;
+  next.commodities = await commodities(current.commodities);
   next.macro = MACRO;
   next.deposits = depositsBlock();
 
