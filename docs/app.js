@@ -901,6 +901,7 @@ function marketView() {
     oil: s.oil || null,
     fuel: s.fuel || null,
     macro: s.macro || null,
+    deposits: s.deposits || null,
     snapFetched: s.fetched || null,
   };
 }
@@ -1035,6 +1036,31 @@ function pricesBody() {
       pct(m.value),
       el('span', { className: 'muted', textContent: pct(m.previous, '') }),
     ]), `From the official releases: ${sources}.${v.macro.note ? ` ${v.macro.note}.` : ''}`));
+  }
+
+  if (v.deposits && v.deposits.items && v.deposits.items.length) {
+    const BANKS = { NBE: 'National Bank of Egypt', BM: 'Banque Misr' };
+    const two = (x) => (isNum(x) ? `${x.toFixed(2)}%` : '—');
+    // A step-down certificate pays a lower rate each year: 21% then 16.25%
+    // then 12% reads as one line per year.
+    const rate = (r) => (Array.isArray(r)
+      ? r.map((x, i) => el('div', { className: i ? 'muted' : '', textContent: two(x) }))
+      : two(r));
+    for (const currency of ['EGP', 'USD']) {
+      const items = v.deposits.items.filter((d) => d.currency === currency);
+      if (!items.length) continue;
+      cols.push(priceTable(`Deposit rates · ${currency}`, ['Certificate', 'Rate'], items.map((d) => [
+        [
+          el('strong', { textContent: `${d.bank} · `, title: BANKS[d.bank] || d.bank }),
+          d.label,
+          d.follows
+            ? el('span', { className: 'muted unit', textContent: ` · CBE rate${d.margin ? ` +${d.margin.toFixed(2)}` : ''}` })
+            : '',
+          el('div', { className: 'muted unit', textContent: [d.term, d.paid].filter((t) => t && t !== '—').join(' · ').toLowerCase() }),
+        ],
+        rate(d.rate),
+      ]), `${items.some((d) => Array.isArray(d.rate)) ? 'Step-down certificates show the rate for years 1, 2 and 3. ' : ''}NBE is the National Bank of Egypt, BM Banque Misr. Annual rates for new certificates, checked ${asDate(v.deposits.checked)}. ${v.deposits.note}.`));
+    }
   }
 
   out.push(el('div', { className: 'columns prices-grid' }, cols));

@@ -60,6 +60,51 @@ const MACRO = {
   note: 'CBE next meets 17 Dec 2026. US inflation "was" is September, since BLS published no annual rate for October',
 };
 
+/**
+ * Deposit rates at the two big state banks, National Bank of Egypt (NBE)
+ * and Banque Misr (BM). Neither publishes them in a form a script can read
+ * reliably, so like fuel they are typed in here. Check them after every CBE
+ * meeting and whenever a bank announces a change:
+ *   BM  — banquemisr.com/-/media/Interest-rates/Interest-rates-EN.ashx
+ *   NBE — nbe.com.eg, Personal > Certificates, or the bank's announcements
+ * A rate is in percent; [a, b, c] is a step-down certificate, year by year.
+ * `follows` ties a variable certificate to a MACRO rate plus `margin`, so
+ * updating the CBE rate above moves those too.
+ */
+const DEPOSITS = {
+  checked: '2026-12-16',
+  note: 'Fixed rates since 8 Nov 2026. Variable ones follow the CBE overnight deposit rate',
+  items: [
+    { bank: 'NBE', currency: 'EGP', label: 'Platinum fixed', term: '3 yrs', paid: 'Monthly', rate: 18.75 },
+    { bank: 'NBE', currency: 'EGP', label: 'Platinum fixed', term: '3 yrs', paid: 'Quarterly', rate: 18.85 },
+    { bank: 'NBE', currency: 'EGP', label: 'Platinum variable', term: '3 yrs', paid: 'Monthly', follows: 'eg-odr', margin: 0.50 },
+    { bank: 'NBE', currency: 'EGP', label: 'Platinum step-down', term: '3 yrs', paid: 'Monthly', rate: [21.00, 16.25, 12.00] },
+    { bank: 'BM', currency: 'EGP', label: 'Al Qimma fixed', term: '3 yrs', paid: 'Monthly', rate: 18.75 },
+    { bank: 'BM', currency: 'EGP', label: 'Al Qimma fixed', term: '3 yrs', paid: 'Quarterly', rate: 18.85 },
+    { bank: 'BM', currency: 'EGP', label: 'Yomaty variable', term: '3 yrs', paid: 'Daily', follows: 'eg-odr', margin: 0 },
+    { bank: 'BM', currency: 'EGP', label: 'Ibn Misr step-down', term: '3 yrs', paid: 'Monthly', rate: [20.50, 16.25, 12.25] },
+    { bank: 'NBE', currency: 'USD', label: 'Golden certificate', term: '3 yrs', paid: 'Monthly', rate: 4.75 },
+    { bank: 'NBE', currency: 'USD', label: 'Golden certificate', term: '5 yrs', paid: 'Monthly', rate: 4.85 },
+    { bank: 'NBE', currency: 'USD', label: 'Golden certificate', term: '7 yrs', paid: 'Monthly', rate: 4.90 },
+    { bank: 'NBE', currency: 'USD', label: 'Time deposit', term: '1 yr', paid: 'At maturity', rate: 4.80 },
+    { bank: 'BM', currency: 'USD', label: 'El Thabat', term: '3 yrs', paid: 'Monthly', rate: 4.75 },
+    { bank: 'BM', currency: 'USD', label: 'El Thabat', term: '5 yrs', paid: 'Monthly', rate: 4.85 },
+    { bank: 'BM', currency: 'USD', label: 'Belady (Egyptians abroad)', term: '3 yrs', paid: 'Semi-annual', rate: 2.15 },
+    { bank: 'BM', currency: 'USD', label: 'Savings account', term: '—', paid: 'Monthly', rate: 1.99 },
+  ],
+};
+
+/** DEPOSITS with each variable rate worked out from the MACRO rate it follows. */
+function depositsBlock(macro = MACRO) {
+  const items = DEPOSITS.items.map((d) => {
+    if (!d.follows) return d;
+    const base = macro.items.find((m) => m.id === d.follows);
+    const rate = base && typeof base.value === 'number' ? Number((base.value + d.margin).toFixed(3)) : null;
+    return { ...d, rate };
+  });
+  return { ...DEPOSITS, items };
+}
+
 const FX_CODES = ['usd', 'eur', 'gbp', 'sar', 'aed', 'kwd'];
 
 async function getJson(url, init = {}) {
@@ -212,6 +257,7 @@ async function main() {
   }
   next.fuel = FUEL;
   next.macro = MACRO;
+  next.deposits = depositsBlock();
 
   if (!ok) throw new Error('Every source failed; nothing published.');
 
@@ -231,4 +277,8 @@ async function main() {
   console.log(`\n  Gold ${g ? `$${g.usd}` : '—'}    USD ${u ?? '—'} EGP    Brent ${b ? `$${b.usd}` : '—'}\n`);
 }
 
-main().catch((e) => { console.error(`\n  ${e.message}\n`); process.exit(1); });
+if (require.main === module) {
+  main().catch((e) => { console.error(`\n  ${e.message}\n`); process.exit(1); });
+}
+
+module.exports = { depositsBlock };

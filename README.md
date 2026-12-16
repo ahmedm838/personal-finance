@@ -43,6 +43,12 @@ the US.
   the fallback for everything else.
 - Fuel prices are set by the government, so they are typed into the `FUEL`
   block of `scripts/fetch-prices.js`. Update it when the committee moves them.
+- Deposit rates at the National Bank of Egypt (NBE) and Banque Misr (BM), in
+  pounds and dollars, are typed into the `DEPOSITS` block of the same file,
+  since neither bank publishes them in a form a script can read. Check them
+  after every CBE meeting and when a bank announces a change. The variable
+  certificates follow the CBE overnight deposit rate in `MACRO`, so updating
+  that rate moves them too.
 - Inflation and interest rates are typed into the `MACRO` block of the same
   file from the official releases: CAPMAS (Egypt urban inflation, around the
   10th), the CBE Monetary Policy Committee, BLS CPI (US) and the FOMC. Update

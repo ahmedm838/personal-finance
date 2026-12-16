@@ -168,5 +168,151 @@
       }
     ],
     "note": "CBE next meets 17 Dec 2026. US inflation \"was\" is September, since BLS published no annual rate for October"
+  },
+  "deposits": {
+    "checked": "2026-12-16",
+    "note": "Fixed rates since 8 Nov 2026. Variable ones follow the CBE overnight deposit rate",
+    "items": [
+      {
+        "bank": "NBE",
+        "currency": "EGP",
+        "label": "Platinum fixed",
+        "term": "3 yrs",
+        "paid": "Monthly",
+        "rate": 18.75
+      },
+      {
+        "bank": "NBE",
+        "currency": "EGP",
+        "label": "Platinum fixed",
+        "term": "3 yrs",
+        "paid": "Quarterly",
+        "rate": 18.85
+      },
+      {
+        "bank": "NBE",
+        "currency": "EGP",
+        "label": "Platinum variable",
+        "term": "3 yrs",
+        "paid": "Monthly",
+        "follows": "eg-odr",
+        "margin": 0.5,
+        "rate": 20.5
+      },
+      {
+        "bank": "NBE",
+        "currency": "EGP",
+        "label": "Platinum step-down",
+        "term": "3 yrs",
+        "paid": "Monthly",
+        "rate": [
+          21,
+          16.25,
+          12
+        ]
+      },
+      {
+        "bank": "BM",
+        "currency": "EGP",
+        "label": "Al Qimma fixed",
+        "term": "3 yrs",
+        "paid": "Monthly",
+        "rate": 18.75
+      },
+      {
+        "bank": "BM",
+        "currency": "EGP",
+        "label": "Al Qimma fixed",
+        "term": "3 yrs",
+        "paid": "Quarterly",
+        "rate": 18.85
+      },
+      {
+        "bank": "BM",
+        "currency": "EGP",
+        "label": "Yomaty variable",
+        "term": "3 yrs",
+        "paid": "Daily",
+        "follows": "eg-odr",
+        "margin": 0,
+        "rate": 20
+      },
+      {
+        "bank": "BM",
+        "currency": "EGP",
+        "label": "Ibn Misr step-down",
+        "term": "3 yrs",
+        "paid": "Monthly",
+        "rate": [
+          20.5,
+          16.25,
+          12.25
+        ]
+      },
+      {
+        "bank": "NBE",
+        "currency": "USD",
+        "label": "Golden certificate",
+        "term": "3 yrs",
+        "paid": "Monthly",
+        "rate": 4.75
+      },
+      {
+        "bank": "NBE",
+        "currency": "USD",
+        "label": "Golden certificate",
+        "term": "5 yrs",
+        "paid": "Monthly",
+        "rate": 4.85
+      },
+      {
+        "bank": "NBE",
+        "currency": "USD",
+        "label": "Golden certificate",
+        "term": "7 yrs",
+        "paid": "Monthly",
+        "rate": 4.9
+      },
+      {
+        "bank": "NBE",
+        "currency": "USD",
+        "label": "Time deposit",
+        "term": "1 yr",
+        "paid": "At maturity",
+        "rate": 4.8
+      },
+      {
+        "bank": "BM",
+        "currency": "USD",
+        "label": "El Thabat",
+        "term": "3 yrs",
+        "paid": "Monthly",
+        "rate": 4.75
+      },
+      {
+        "bank": "BM",
+        "currency": "USD",
+        "label": "El Thabat",
+        "term": "5 yrs",
+        "paid": "Monthly",
+        "rate": 4.85
+      },
+      {
+        "bank": "BM",
+        "currency": "USD",
+        "label": "Belady (Egyptians abroad)",
+        "term": "3 yrs",
+        "paid": "Semi-annual",
+        "rate": 2.15
+      },
+      {
+        "bank": "BM",
+        "currency": "USD",
+        "label": "Savings account",
+        "term": "—",
+        "paid": "Monthly",
+        "rate": 1.99
+      }
+    ]
   }
 }
