@@ -29,11 +29,12 @@ committed back to this repo once you connect a token — see below. "Download
 
 ### Live Prices tab
 
-Gold (24K, 22K, 21K, 18K and the gold pound), silver, the pound against
-USD, EUR, GBP, SAR, AED and KWD, Brent, WTI, natural gas, bitcoin and Egypt's
-pump prices.
+Gold (24K, 22K, 21K, 18K and the gold pound), the pound against USD, EUR,
+GBP, SAR, AED and KWD, Brent, WTI, natural gas, bitcoin, Egypt's pump prices,
+and, at the end, the latest inflation and policy interest rates for Egypt and
+the US.
 
-- Gold, silver, bitcoin and currencies are read in the browser from
+- Gold, bitcoin and currencies are read in the browser from
   gold-api.com and fawazahmed0/exchange-api each time the tab is open, and
   every minute after. Gram prices are world spot × the market dollar rate,
   before workmanship and stamp, so shop prices differ a little.
@@ -42,6 +43,10 @@ pump prices.
   the fallback for everything else.
 - Fuel prices are set by the government, so they are typed into the `FUEL`
   block of `scripts/fetch-prices.js`. Update it when the committee moves them.
+- Inflation and interest rates are typed into the `MACRO` block of the same
+  file from the official releases: CAPMAS (Egypt urban inflation, around the
+  10th), the CBE Monetary Policy Committee, BLS CPI (US) and the FOMC. Update
+  the figure, its previous value and its date when a new release comes out.
 
 ### Saving from the live site
 

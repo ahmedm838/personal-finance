@@ -1,6 +1,6 @@
 name: Update live prices
 
-# The Live Prices tab reads gold, silver and currencies straight from their
+# The Live Prices tab reads gold, bitcoin and currencies straight from their
 # sources when it opens; this snapshot is its fallback and the only source of
 # oil quotes. Every two hours, plus whenever the fetcher itself changes.
 on:

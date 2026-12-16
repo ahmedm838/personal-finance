@@ -786,11 +786,12 @@ function renderDepositsSummary() {
 // --- Live prices ------------------------------------------------------------
 
 /**
- * Gold, silver, bitcoin and currencies are read straight from their sources
+ * Gold, bitcoin and currencies are read straight from their sources
  * whenever the tab is open, so they are current to the minute. docs/
  * prices.json, refreshed by a scheduled workflow, is the fallback for those
  * and the only source of oil, which no free feed serves to a browser. Pump
- * prices are fixed by the government and typed into scripts/fetch-prices.js.
+ * prices, inflation and policy rates are typed into scripts/fetch-prices.js
+ * from the official releases.
  */
 const GOLD_API = 'https://api.gold-api.com/price/';
 const FX_LIVE = [
@@ -840,16 +841,15 @@ async function liveSpot(symbol) {
 }
 
 async function loadMarket() {
-  const [snap, gold, silver, btc, fx] = await Promise.allSettled([
+  const [snap, gold, btc, fx] = await Promise.allSettled([
     getJson('prices.json'),
     liveSpot('XAU'),
-    liveSpot('XAG'),
     liveSpot('BTC'),
     liveFx(),
   ]);
   if (snap.status === 'fulfilled') market.snap = snap.value;
   const value = (r) => (r.status === 'fulfilled' ? r.value : null);
-  market.live = { gold: value(gold), silver: value(silver), btc: value(btc), fx: value(fx) };
+  market.live = { gold: value(gold), btc: value(btc), fx: value(fx) };
   market.at = Date.now();
 }
 
@@ -888,11 +888,11 @@ function marketView() {
 
   return {
     gold: live.gold || snapMetals.gold || null,
-    silver: live.silver || snapMetals.silver || null,
     btc: live.btc || (s.crypto && s.crypto.btc) || null,
     fx,
     oil: s.oil || null,
     fuel: s.fuel || null,
+    macro: s.macro || null,
     snapFetched: s.fetched || null,
   };
 }
@@ -904,6 +904,13 @@ const stamp = (iso) => {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
   return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+};
+
+/** 14.3% for a rate, 4.00–4.25% for a [low, high] range. */
+const pct = (v, none = '—') => {
+  if (Array.isArray(v) && v.length === 2 && v.every(isNum)) return `${v[0].toFixed(2)}–${v[1].toFixed(2)}%`;
+  if (!isNum(v)) return none;
+  return `${Number.isInteger(v) ? v.toFixed(2) : v}%`;
 };
 
 /** ▲ 1.25% / ▼ 0.40%, coloured; blank when there is nothing to compare to. */
@@ -938,7 +945,6 @@ function pricesBody() {
   const ounceUsd = v.gold ? v.gold.usd : null;
   const gram24 = isNum(ounceUsd) && isNum(usdEgp) ? (ounceUsd / OUNCE) * usdEgp : null;
   const karat = (k) => (isNum(gram24) ? gram24 * (k / 24) : null);
-  const silverGram = v.silver && isNum(usdEgp) ? (v.silver.usd / OUNCE) * usdEgp : null;
   const brent = v.oil && v.oil.brent;
 
   const out = [];
@@ -979,13 +985,6 @@ function pricesBody() {
     ? `World spot × the market dollar rate, before workmanship and stamp, so shop prices run a little different. Spot as of ${stamp(v.gold.at)}.`
     : 'Gold price unavailable right now.'));
 
-  cols.push(priceTable('Silver in Egypt', ['Item', 'Price'], [
-    ['999 — per gram', egp(silverGram, 2)],
-    ['925 — per gram', egp(isNum(silverGram) ? silverGram * 0.925 : null, 2)],
-    ['800 — per gram', egp(isNum(silverGram) ? silverGram * 0.8 : null, 2)],
-    ['Ounce — world spot', usd(v.silver ? v.silver.usd : null)],
-  ], v.silver ? `World spot × the market dollar rate. Spot as of ${stamp(v.silver.at)}.` : 'Silver price unavailable right now.'));
-
   cols.push(priceTable('Exchange rates', ['Currency', 'EGP', 'Day'], [
     ...FX_CODES.map(([c, name]) => {
       const now = v.fx && v.fx.rates ? v.fx.rates[c] : null;
@@ -1015,6 +1014,19 @@ function pricesBody() {
       isNum(f.price) ? f.price.toFixed(2) : '—',
       el('span', { className: 'muted', textContent: isNum(f.previous) ? f.previous.toFixed(2) : '' }),
     ]), `Official prices since ${asDate(v.fuel.effective)}. ${v.fuel.note}.`));
+  }
+
+  if (v.macro && v.macro.items && v.macro.items.length) {
+    const sources = [...new Set(v.macro.items.map((m) => m.source))].join(', ');
+    cols.push(priceTable('Inflation & interest rates', ['Measure', 'Rate', 'Was'], v.macro.items.map((m) => [
+      [
+        el('strong', { textContent: `${m.country} · ` }),
+        m.label,
+        el('span', { className: 'muted unit', textContent: ` · ${m.period}` }),
+      ],
+      pct(m.value),
+      el('span', { className: 'muted', textContent: pct(m.previous, '') }),
+    ]), `From the official releases: ${sources}.${v.macro.note ? ` ${v.macro.note}.` : ''}`));
   }
 
   out.push(el('div', { className: 'columns prices-grid' }, cols));

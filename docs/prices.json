@@ -5,10 +5,6 @@
     "gold": {
       "usd": 3681.03,
       "at": "2026-12-16T07:07:04Z"
-    },
-    "silver": {
-      "usd": 42.367,
-      "at": "2026-12-16T07:07:04Z"
     }
   },
   "fx": {
@@ -111,5 +107,66 @@
         "previous": 275
       }
     ]
+  },
+  "macro": {
+    "items": [
+      {
+        "id": "eg-cpi",
+        "country": "Egypt",
+        "label": "Inflation, urban headline (y/y)",
+        "value": 14.3,
+        "previous": 12.7,
+        "period": "Nov 2026",
+        "source": "CAPMAS",
+        "released": "2026-12-10"
+      },
+      {
+        "id": "eg-odr",
+        "country": "Egypt",
+        "label": "CBE overnight deposit rate",
+        "value": 20,
+        "previous": 19,
+        "period": "since 29 Oct 2026",
+        "source": "Central Bank of Egypt",
+        "released": "2026-10-29"
+      },
+      {
+        "id": "eg-odl",
+        "country": "Egypt",
+        "label": "CBE overnight lending rate",
+        "value": 21,
+        "previous": 20,
+        "period": "since 29 Oct 2026",
+        "source": "Central Bank of Egypt",
+        "released": "2026-10-29"
+      },
+      {
+        "id": "us-cpi",
+        "country": "US",
+        "label": "Inflation, CPI-U (y/y)",
+        "value": 3.7,
+        "previous": 3.7,
+        "period": "Nov 2026",
+        "source": "US Bureau of Labor Statistics",
+        "released": "2026-12-10"
+      },
+      {
+        "id": "us-ffr",
+        "country": "US",
+        "label": "Fed funds target range",
+        "value": [
+          4,
+          4.25
+        ],
+        "previous": [
+          3.75,
+          4
+        ],
+        "period": "since 9 Dec 2026",
+        "source": "Federal Reserve",
+        "released": "2026-12-09"
+      }
+    ],
+    "note": "CBE next meets 17 Dec 2026. US inflation \"was\" is September, since BLS published no annual rate for October"
   }
 }

@@ -1,8 +1,9 @@
 'use strict';
 
 /**
- * Publishes docs/prices.json for the Live Prices tab: world gold, silver and
- * oil, the pound against the main currencies, and Egypt's pump prices.
+ * Publishes docs/prices.json for the Live Prices tab: world gold and oil, the
+ * pound against the main currencies, Egypt's pump prices, and the latest
+ * inflation and policy interest rates for Egypt and the US.
  *
  * The page also asks the CORS-friendly sources itself every time it opens,
  * so this file is the floor it starts from — and the only place oil comes
@@ -38,6 +39,27 @@ const FUEL = {
   ],
 };
 
+/**
+ * Inflation and policy rates move once a month at most, on official release
+ * days, so like fuel they are typed in here from the source itself. Update the
+ * figure, its "previous" and its date when a new release comes out:
+ *   Egypt inflation — CAPMAS urban headline, around the 10th of each month
+ *   CBE rates       — Monetary Policy Committee statement (cbe.org.eg)
+ *   US inflation    — BLS CPI-U news release, mid-month (bls.gov/cpi)
+ *   Fed funds       — FOMC statement (federalreserve.gov)
+ * A rate is a number, a range is [low, high], both in percent.
+ */
+const MACRO = {
+  items: [
+    { id: 'eg-cpi', country: 'Egypt', label: 'Inflation, urban headline (y/y)', value: 14.3, previous: 12.7, period: 'Nov 2026', source: 'CAPMAS', released: '2026-12-10' },
+    { id: 'eg-odr', country: 'Egypt', label: 'CBE overnight deposit rate', value: 20.00, previous: 19.00, period: 'since 29 Oct 2026', source: 'Central Bank of Egypt', released: '2026-10-29' },
+    { id: 'eg-odl', country: 'Egypt', label: 'CBE overnight lending rate', value: 21.00, previous: 20.00, period: 'since 29 Oct 2026', source: 'Central Bank of Egypt', released: '2026-10-29' },
+    { id: 'us-cpi', country: 'US', label: 'Inflation, CPI-U (y/y)', value: 3.7, previous: 3.7, period: 'Nov 2026', source: 'US Bureau of Labor Statistics', released: '2026-12-10' },
+    { id: 'us-ffr', country: 'US', label: 'Fed funds target range', value: [4.00, 4.25], previous: [3.75, 4.00], period: 'since 9 Dec 2026', source: 'Federal Reserve', released: '2026-12-09' },
+  ],
+  note: 'CBE next meets 17 Dec 2026. US inflation "was" is September, since BLS published no annual rate for October',
+};
+
 const FX_CODES = ['usd', 'eur', 'gbp', 'sar', 'aed', 'kwd'];
 
 async function getJson(url, init = {}) {
@@ -65,7 +87,7 @@ function plausible(value, lo, hi, what) {
 
 const round = (n, dp) => Number(n.toFixed(dp));
 
-// --- Metals and bitcoin: gold-api.com, no key -------------------------------
+// --- Gold and bitcoin: gold-api.com, no key -------------------------------
 
 async function spot(symbol, lo, hi) {
   const body = await getJson(`https://api.gold-api.com/price/${symbol}`);
@@ -73,8 +95,7 @@ async function spot(symbol, lo, hi) {
 }
 
 async function metals() {
-  const [gold, silver] = await Promise.all([spot('XAU', 500, 20000), spot('XAG', 5, 500)]);
-  return { source: 'gold-api.com spot', gold, silver };
+  return { source: 'gold-api.com spot', gold: await spot('XAU', 500, 20000) };
 }
 
 async function crypto() {
@@ -190,6 +211,7 @@ async function main() {
     }
   }
   next.fuel = FUEL;
+  next.macro = MACRO;
 
   if (!ok) throw new Error('Every source failed; nothing published.');
 
