@@ -1,63 +1,63 @@
 {
-  "fetched": "2026-12-16T19:05:16.018Z",
+  "fetched": "2026-12-17T01:33:47.437Z",
   "metals": {
     "source": "gold-api.com spot",
     "gold": {
-      "usd": 3632.8701,
-      "at": "2026-12-16T19:05:06Z"
+      "usd": 3667.21,
+      "at": "2026-12-17T01:33:36Z"
     }
   },
   "fx": {
     "source": "Market mid-rate (fawazahmed0/exchange-api)",
-    "date": "2026-12-15",
+    "date": "2026-12-16",
     "rates": {
+      "usd": 54.2106,
+      "eur": 58.0281,
+      "gbp": 69.1872,
+      "sar": 14.4562,
+      "aed": 14.7612,
+      "kwd": 173.3309
+    },
+    "previous": {
       "usd": 54.2388,
       "eur": 58.401,
       "gbp": 69.6777,
       "sar": 14.4637,
       "aed": 14.7689,
       "kwd": 173.8442
-    },
-    "previous": {
-      "usd": 54.3175,
-      "eur": 58.4254,
-      "gbp": 69.953,
-      "sar": 14.4847,
-      "aed": 14.7903,
-      "kwd": 173.6528
     }
   },
   "oil": {
     "brent": {
       "label": "Brent crude",
       "unit": "barrel",
-      "usd": 84.78,
-      "previous": 81.78,
-      "at": "2026-12-16T18:54:38.000Z",
+      "usd": 85.04,
+      "previous": 84.6,
+      "at": "2026-12-17T01:23:02.000Z",
       "source": "Yahoo Finance"
     },
     "wti": {
       "label": "WTI crude",
       "unit": "barrel",
-      "usd": 78.47,
-      "previous": 76.08,
-      "at": "2026-12-16T18:55:10.000Z",
+      "usd": 78.9,
+      "previous": 78.34,
+      "at": "2026-12-17T01:23:21.000Z",
       "source": "Yahoo Finance"
     },
     "natgas": {
       "label": "Natural gas (Henry Hub)",
       "unit": "MMBtu",
-      "usd": 3.907,
-      "previous": 3.852,
-      "at": "2026-12-16T18:55:10.000Z",
+      "usd": 3.926,
+      "previous": 3.897,
+      "at": "2026-12-17T01:23:35.000Z",
       "source": "Yahoo Finance"
     }
   },
   "crypto": {
     "source": "gold-api.com",
     "btc": {
-      "usd": 43401.4688,
-      "at": "2026-12-16T19:05:06Z"
+      "usd": 44727.0508,
+      "at": "2026-12-17T01:33:36Z"
     }
   },
   "fuel": {
@@ -109,7 +109,7 @@
     ]
   },
   "commodities": {
-    "checked": "2026-12-16",
+    "checked": "2026-12-17",
     "note": "Consumer prices. Eggs to pasta are HyperOne shelf prices and meat and chicken market prices from meatmasr.com, both read every two hours and on Refresh; steel and cement are updated by hand. Prices vary by area and shop",
     "items": [
       {
