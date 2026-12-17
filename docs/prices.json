@@ -1,10 +1,14 @@
 {
-  "fetched": "2026-12-17T12:40:53.654Z",
+  "fetched": "2026-12-17T12:52:11.408Z",
   "metals": {
     "source": "gold-api.com spot",
     "gold": {
-      "usd": 3685.5,
-      "at": "2026-12-17T12:40:37Z"
+      "usd": 3684.0801,
+      "at": "2026-12-17T12:52:07Z"
+    },
+    "silver": {
+      "usd": 43.54,
+      "at": "2026-12-17T12:52:06Z"
     }
   },
   "fx": {
@@ -31,33 +35,57 @@
     "brent": {
       "label": "Brent crude",
       "unit": "barrel",
-      "usd": 86.44,
-      "previous": 84.6,
-      "at": "2026-12-17T12:30:33.000Z",
-      "source": "Yahoo Finance"
+      "usd": 88.4313,
+      "previous": 86.1904,
+      "at": "2026-12-17T12:52:12.251Z",
+      "source": "Trading Economics"
     },
     "wti": {
       "label": "WTI crude",
       "unit": "barrel",
-      "usd": 79.76,
-      "previous": 77.94,
-      "at": "2026-12-17T12:30:50.000Z",
-      "source": "Yahoo Finance"
+      "usd": 80.5268,
+      "previous": 78.3487,
+      "at": "2026-12-17T12:52:12.268Z",
+      "source": "Trading Economics"
     },
     "natgas": {
       "label": "Natural gas (Henry Hub)",
       "unit": "MMBtu",
-      "usd": 3.764,
-      "previous": 3.897,
-      "at": "2026-12-17T12:30:52.000Z",
-      "source": "Yahoo Finance"
+      "usd": 3.7599,
+      "previous": 3.8975,
+      "at": "2026-12-17T12:52:12.280Z",
+      "source": "Trading Economics"
+    },
+    "gold": {
+      "label": "Gold",
+      "unit": "troy oz",
+      "usd": 3683.39,
+      "previous": 3657.4223,
+      "at": "2026-12-17T12:52:12.291Z",
+      "source": "Trading Economics"
+    },
+    "silver": {
+      "label": "Silver",
+      "unit": "troy oz",
+      "usd": 43.524,
+      "previous": 42.4004,
+      "at": "2026-12-17T12:52:12.306Z",
+      "source": "Trading Economics"
+    },
+    "copper": {
+      "label": "Copper",
+      "unit": "lb",
+      "usd": 5.3833,
+      "previous": 5.2199,
+      "at": "2026-12-17T12:52:12.323Z",
+      "source": "Trading Economics"
     }
   },
   "crypto": {
     "source": "gold-api.com",
     "btc": {
-      "usd": 45707.8281,
-      "at": "2026-12-17T12:40:37Z"
+      "usd": 45611.8281,
+      "at": "2026-12-17T12:52:07Z"
     }
   },
   "fuel": {
@@ -105,6 +133,13 @@
         "unit": "12.5 kg",
         "price": 300,
         "previous": 275
+      },
+      {
+        "id": "lpg25",
+        "label": "Gas cylinder, commercial",
+        "unit": "25 kg",
+        "price": 600,
+        "previous": 550
       }
     ]
   },
