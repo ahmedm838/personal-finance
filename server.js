@@ -201,6 +201,14 @@ app.get('/prices.json', requireAuth, (req, res) => {
   });
 });
 
+// Daily closes behind the trend charts on Live Prices.
+app.get('/history.json', requireAuth, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.sendFile(path.join(__dirname, 'docs', 'history.json'), (err) => {
+    if (err && !res.headersSent) res.status(404).json({ error: 'No price history yet.' });
+  });
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use((err, req, res, _next) => {

@@ -829,7 +829,7 @@ function gold24Gram(fallbackUsd) {
   return isNum(ounce) && isNum(fx) ? (ounce / OUNCE) * fx : null;
 }
 
-const market = { snap: null, live: {}, at: 0, loading: null, updating: false };
+const market = { snap: null, live: {}, at: 0, loading: null, updating: false, history: null, historyAt: 0 };
 
 const within = (ms) => (typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(ms) : undefined);
 
@@ -876,6 +876,10 @@ async function loadMarket() {
   const value = (r) => (r.status === 'fulfilled' ? r.value : null);
   market.live = { gold: value(gold), btc: value(btc), fx: value(fx) };
   market.at = Date.now();
+  // Daily closes change once a day at most, so they are fetched every half hour.
+  if (Date.now() - market.historyAt > 30 * 60 * 1000) {
+    try { market.history = await getJson('history.json'); market.historyAt = Date.now(); } catch { /* no history yet */ }
+  }
 }
 
 /** Redraws the Live Prices tab if it is open. */
@@ -981,6 +985,200 @@ function priceTable(title, columns, rows, note) {
   ]);
 }
 
+// --- Headline cards: direction and trend ----------------------------------
+
+const todayIso = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * A card's daily series: the history file's closes × scale (21K is 24K ×
+ * 21/24), with today's live figure as the last point.
+ */
+function cardSeries(c) {
+  const raw = (market.history && market.history.series && market.history.series[c.series]) || [];
+  const pts = raw.map(([d, val]) => [d, val * c.scale]).filter(([, val]) => isNum(val));
+  if (isNum(c.now)) {
+    const at = c.date || todayIso();
+    while (pts.length && pts[pts.length - 1][0] >= at) pts.pop();
+    pts.push([at, c.now]);
+  }
+  return pts;
+}
+
+/** The figure a card's arrow compares with: the feed's own previous close, else the last day before today in the history. */
+function cardPrevious(c) {
+  if (isNum(c.previous)) return c.previous;
+  const at = c.date || todayIso();
+  const raw = (market.history && market.history.series && market.history.series[c.series]) || [];
+  for (let i = raw.length - 1; i >= 0; i -= 1) {
+    if (raw[i][0] < at && isNum(raw[i][1])) return raw[i][1] * c.scale;
+  }
+  return null;
+}
+
+/** ▲ +0.52% (+12.30) in green, ▼ in red, ▬ when unchanged. */
+function changeBadge(now, before, fmt, suffix = '') {
+  if (!isNum(now) || !isNum(before) || before === 0) return el('span', { className: 'chg flat', textContent: suffix ? '' : 'No previous close yet' });
+  const diff = now - before;
+  const pctChg = (diff / before) * 100;
+  const flat = Math.abs(pctChg) < 0.005;
+  const dir = flat ? 'flat' : diff > 0 ? 'up' : 'down';
+  const sign = diff > 0 ? '+' : diff < 0 ? '−' : '';
+  return el('span', {
+    className: `chg ${dir}`,
+    title: `Previous: ${fmt(before)}`,
+    textContent: `${{ up: '▲', down: '▼', flat: '▬' }[dir]} ${sign}${Math.abs(pctChg).toFixed(2)}% (${sign}${fmt(Math.abs(diff))})${suffix}`,
+  });
+}
+
+const TREND_ICON = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 12.5 6 8l3 3 5.5-6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 4.5h4v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function trendCard(c) {
+  const btn = el('button', { type: 'button', className: 'trend-btn', title: `Show the ${c.label} trend`, onclick: () => openTrend(c) });
+  btn.setAttribute('aria-label', `Show the ${c.label} trend`);
+  btn.innerHTML = TREND_ICON;
+  return el('div', { className: 'card trend-card' }, [
+    el('div', { className: 'trend-head' }, [el('div', { className: 'k', textContent: c.label }), btn]),
+    el('div', { className: 'v', textContent: c.fmt(c.now) }),
+    el('div', { className: 'chg-line' }, changeBadge(c.now, cardPrevious(c), c.plain)),
+  ]);
+}
+
+const TREND_PERIODS = [['1W', 7], ['1M', 30], ['3M', 91], ['6M', 182], ['1Y', 365], ['2Y', 730], ['5Y', 1826]];
+let trendPeriod = '1M';
+
+/** Up to five round numbers spanning lo–hi. */
+function niceTicks(lo, hi) {
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const raw = (hi - lo) / 4;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw);
+  const ticks = [];
+  for (let t = Math.floor(lo / step) * step; t <= hi + step * 1e-9; t += step) ticks.push(Number(t.toPrecision(12)));
+  if (ticks[0] > lo) ticks.unshift(ticks[0] - step);
+  if (ticks[ticks.length - 1] < hi) ticks.push(ticks[ticks.length - 1] + step);
+  return ticks;
+}
+
+function trendChart(pts, c) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 640; const H = 260; const L = 70; const R = 14; const T = 12; const B = 28;
+  const s = (tag, attrs = {}) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, val] of Object.entries(attrs)) n.setAttribute(k, val);
+    return n;
+  };
+  const vals = pts.map((p) => p[1]);
+  const ticks = niceTicks(Math.min(...vals), Math.max(...vals));
+  const y0 = ticks[0]; const y1 = ticks[ticks.length - 1];
+  const t0 = Date.parse(pts[0][0]); const t1 = Date.parse(pts[pts.length - 1][0]);
+  const x = (d) => L + (t1 === t0 ? (W - L - R) / 2 : ((Date.parse(d) - t0) / (t1 - t0)) * (W - L - R));
+  const y = (v) => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+  const dir = vals[vals.length - 1] > vals[0] ? 'up' : vals[vals.length - 1] < vals[0] ? 'down' : 'flat';
+
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: `trend-svg ${dir}`, role: 'img' });
+  svg.setAttribute('aria-label', `${c.label} from ${asDate(pts[0][0])} to ${asDate(pts[pts.length - 1][0])}: ${c.plain(vals[0])} to ${c.plain(vals[vals.length - 1])}`);
+
+  for (const t of ticks) {
+    svg.append(s('line', { x1: L, x2: W - R, y1: y(t), y2: y(t), class: 'grid' }));
+    const lab = s('text', { x: L - 8, y: y(t) + 4, 'text-anchor': 'end', class: 'axis' });
+    lab.textContent = c.axis(t);
+    svg.append(lab);
+  }
+  const n = Math.min(5, pts.length);
+  for (let i = 0; i < n; i += 1) {
+    const p = pts[Math.round((i * (pts.length - 1)) / Math.max(1, n - 1))];
+    const lab = s('text', { x: x(p[0]), y: H - 8, 'text-anchor': i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle', class: 'axis' });
+    lab.textContent = new Date(p[0]).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', ...(t1 - t0 > 200 * 864e5 ? { year: '2-digit' } : {}) });
+    svg.append(lab);
+  }
+
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('');
+  svg.append(s('path', { d: `${line}L${x(pts[pts.length - 1][0]).toFixed(1)},${y(y0)}L${x(pts[0][0]).toFixed(1)},${y(y0)}Z`, class: 'area' }));
+  svg.append(s('path', { d: line, class: 'line' }));
+  if (pts.length === 1) svg.append(s('circle', { cx: x(pts[0][0]), cy: y(pts[0][1]), r: 4, class: 'dot' }));
+
+  // Hover: a crosshair and a tooltip on the nearest day.
+  const cross = s('line', { y1: T, y2: H - B, class: 'cross', visibility: 'hidden' });
+  const dot = s('circle', { r: 4.5, class: 'dot', visibility: 'hidden' });
+  const hit = s('rect', { x: L, y: T, width: W - L - R, height: H - T - B, fill: 'transparent' });
+  svg.append(cross, dot, hit);
+  const tip = el('div', { className: 'trend-tip', hidden: true });
+  const wrap = el('div', { className: 'trend-chart' }, [svg, tip]);
+
+  const hide = () => { cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; };
+  hit.addEventListener('pointermove', (e) => {
+    const box = svg.getBoundingClientRect();
+    const sx = ((e.clientX - box.left) / box.width) * W;
+    let best = pts[0];
+    for (const p of pts) if (Math.abs(x(p[0]) - sx) < Math.abs(x(best[0]) - sx)) best = p;
+    const px = x(best[0]); const py = y(best[1]);
+    cross.setAttribute('x1', px); cross.setAttribute('x2', px); cross.setAttribute('visibility', 'visible');
+    dot.setAttribute('cx', px); dot.setAttribute('cy', py); dot.setAttribute('visibility', 'visible');
+    tip.replaceChildren(
+      el('div', { className: 'muted', textContent: new Date(best[0]).toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }) }),
+      el('strong', { textContent: c.fmt(best[1]) }),
+    );
+    tip.hidden = false;
+    const left = (px / W) * box.width;
+    tip.style.left = `${Math.min(Math.max(left, 70), box.width - 70)}px`;
+    tip.style.top = `${(py / H) * box.height}px`;
+  });
+  hit.addEventListener('pointerleave', hide);
+  return wrap;
+}
+
+function openTrend(c) {
+  const dlg = el('dialog', { className: 'row-editor trend-dialog' });
+  const body = el('div');
+  const tabs = el('div', { className: 'trend-periods', role: 'tablist' });
+
+  const draw = () => {
+    // Re-read the card so the chart ends on the latest live figure.
+    const all = cardSeries(c);
+    const days = TREND_PERIODS.find(([p]) => p === trendPeriod)[1];
+    const from = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+    const pts = all.filter(([d]) => d >= from);
+
+    tabs.replaceChildren(...TREND_PERIODS.map(([p]) => {
+      const b = el('button', { type: 'button', className: `btn ghost${p === trendPeriod ? ' on' : ''}`, textContent: p, onclick: () => { trendPeriod = p; draw(); } });
+      b.setAttribute('aria-selected', String(p === trendPeriod));
+      return b;
+    }));
+
+    if (pts.length < 2) {
+      body.replaceChildren(el('p', { className: 'muted trend-empty', textContent: market.history
+        ? 'Not enough history for this period yet.'
+        : 'The price history appears after the next scheduled price fetch.' }));
+      return;
+    }
+    const first = pts[0][1]; const last = pts[pts.length - 1][1];
+    const vals = pts.map((p) => p[1]);
+    const lo = Math.min(...vals); const hi = Math.max(...vals);
+    const dir = last > first ? 'Rising' : last < first ? 'Falling' : 'Flat';
+    body.replaceChildren(
+      el('div', { className: 'trend-summary' }, [
+        el('div', {}, [el('span', { className: 'k', textContent: `${dir} over ${trendPeriod}` }), changeBadge(last, first, c.plain, '')]),
+        el('div', {}, [el('span', { className: 'k', textContent: 'From → to' }), el('span', { textContent: `${c.fmt(first)} → ${c.fmt(last)}` })]),
+        el('div', {}, [el('span', { className: 'k', textContent: 'Low · high' }), el('span', { textContent: `${c.fmt(lo)} · ${c.fmt(hi)}` })]),
+      ]),
+      trendChart(pts, c),
+      el('p', { className: 'hint', textContent: `${asDate(pts[0][0])} to ${asDate(pts[pts.length - 1][0])}, one close a day; the last point is today's live figure. ${pts[0][0] > from ? `History starts ${asDate(all[0][0])}. ` : ''}${(market.history && market.history.source) || ''}.` }),
+    );
+  };
+
+  const close = el('button', { className: 'btn ghost', textContent: 'Close', type: 'button', onclick: () => dlg.close() });
+  dlg.addEventListener('close', () => dlg.remove());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.append(
+    el('div', { className: 'trend-top' }, [el('h2', { textContent: `${c.label} — trend` }), tabs]),
+    body,
+    el('div', { className: 'dialog-actions' }, close),
+  );
+  document.body.append(dlg);
+  draw();
+  dlg.showModal();
+}
+
 function pricesBody() {
   if (!market.at) return [el('p', { className: 'muted', textContent: 'Loading prices…' })];
 
@@ -1009,14 +1207,28 @@ function pricesBody() {
     }),
   ]));
 
+  const fxPrev = (c) => (v.fx && v.fx.previous && isNum(v.fx.previous[c]) ? v.fx.previous[c] : null);
+  const num = (dp) => (x) => (isNum(x) ? x.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }) : '—');
+  const goldCard = (k) => ({
+    label: `Gold ${k}K / gram`, series: 'gold24', scale: k / 24, now: karat(k),
+    fmt: (x) => egp(x), plain: num(0), axis: num(0),
+  });
+  const fxCard = (c, label) => ({
+    label, series: c, scale: 1, now: v.fx && v.fx.rates ? v.fx.rates[c] : null, date: v.fx ? v.fx.date : null,
+    previous: fxPrev(c), fmt: (x) => egp(x, 2), plain: num(2), axis: num(2),
+  });
   out.push(el('div', { className: 'cards' }, [
-    card('Gold 24K / gram', egp(karat(24))),
-    card('Gold 21K / gram', egp(karat(21))),
-    card('Gold 18K / gram', egp(karat(18))),
-    card('US dollar', egp(usdEgp, 2)),
-    card('Euro', egp(v.fx && v.fx.rates ? v.fx.rates.eur : null, 2)),
-    card('Brent crude', brent ? usd(brent.usd) : '—'),
-  ]));
+    goldCard(24),
+    goldCard(21),
+    goldCard(18),
+    fxCard('usd', 'US dollar'),
+    fxCard('eur', 'Euro'),
+    {
+      label: 'Brent crude', series: 'brent', scale: 1, now: brent ? brent.usd : null,
+      date: brent && brent.at ? String(brent.at).slice(0, 10) : null, previous: brent ? brent.previous : null,
+      fmt: (x) => usd(x), plain: (x) => usd(x), axis: (x) => usd(x, Number.isInteger(x) ? 0 : 1),
+    },
+  ].map(trendCard)));
 
   const cols = [];
 

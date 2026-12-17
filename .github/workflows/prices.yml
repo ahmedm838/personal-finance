@@ -34,13 +34,13 @@ jobs:
 
       - name: Commit when a price moved
         run: |
-          if [ -z "$(git status --porcelain -- docs/prices.json)" ]; then
+          if [ -z "$(git status --porcelain -- docs/prices.json docs/history.json)" ]; then
             echo "Prices unchanged; nothing to commit."
             exit 0
           fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/prices.json
+          git add docs/prices.json docs/history.json
           git commit -m "Update live prices"
           # The site commits the workbook from the browser, so main may have
           # moved while this ran.

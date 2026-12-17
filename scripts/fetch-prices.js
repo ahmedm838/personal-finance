@@ -260,6 +260,121 @@ async function oil() {
   return out;
 }
 
+// --- Price history for the trend charts --------------------------------------
+
+/**
+ * docs/history.json holds one closing figure a day for the six headline cards
+ * on Live Prices, so each card can show which way it moved and a trend chart.
+ * The page works out 21K and 18K from 24K, so four series cover the six cards.
+ *
+ * Each run writes today's point from the same figures as prices.json, so the
+ * last point of each day is that day's close as the page saw it. Past days are
+ * kept as they were. When a series is short, or the workflow paused for a few
+ * days, the gaps are filled from Yahoo Finance daily closes (gold futures,
+ * USD/EGP, EUR/USD, Brent futures) — close to, but not exactly, the spot and
+ * mid-rate figures the page shows.
+ */
+const HISTORY = path.join(__dirname, '..', 'docs', 'history.json');
+const HISTORY_DAYS = 5 * 366;
+const OUNCE_G = 31.1034768;
+
+const dayOf = (iso) => String(iso).slice(0, 10);
+
+async function yahooDaily(symbol, range = '2y') {
+  const body = await getJson(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=1d`);
+  const r = body.chart && body.chart.result && body.chart.result[0];
+  if (!r || !r.timestamp) throw new Error(`Yahoo: no history for ${symbol}`);
+  const close = (r.indicators && r.indicators.quote && r.indicators.quote[0] && r.indicators.quote[0].close) || [];
+  const off = (r.meta && r.meta.gmtoffset) || 0;
+  const out = new Map();
+  r.timestamp.forEach((t, i) => {
+    if (Number.isFinite(close[i]) && close[i] > 0) out.set(new Date((t + off) * 1000).toISOString().slice(0, 10), close[i]);
+  });
+  if (out.size < 20) throw new Error(`Yahoo: too little history for ${symbol}`);
+  return out;
+}
+
+/** a × b by date, carrying b's last figure over days it has none (holidays). */
+function joinDaily(a, b, fn) {
+  const bDates = [...b.keys()].sort();
+  const out = new Map();
+  let j = 0;
+  let last = null;
+  for (const d of [...a.keys()].sort()) {
+    while (j < bDates.length && bDates[j] <= d) { last = b.get(bDates[j]); j += 1; }
+    if (last != null) out.set(d, fn(a.get(d), last));
+  }
+  return out;
+}
+
+/** Yahoo's daily closes for each history series, as Map(date → value). */
+async function historyBackfill() {
+  const [gold, usdEgp, eurUsd, brent] = await Promise.all(['GC=F', 'EGP=X', 'EURUSD=X', 'BZ=F'].map((s) => yahooDaily(s)));
+  return {
+    gold24: joinDaily(gold, usdEgp, (oz, fx) => round((oz / OUNCE_G) * fx, 2)),
+    usd: new Map([...usdEgp].map(([d, v]) => [d, round(v, 4)])),
+    eur: joinDaily(eurUsd, usdEgp, (e, u) => round(e * u, 4)),
+    brent: new Map([...brent].map(([d, v]) => [d, round(v, 3)])),
+  };
+}
+
+async function history(next) {
+  let current = {};
+  try { current = JSON.parse(fs.readFileSync(HISTORY, 'utf8')); } catch { /* first run */ }
+  const series = {};
+  for (const k of ['gold24', 'usd', 'eur', 'brent']) {
+    series[k] = new Map(((current.series || {})[k] || []).map(([d, v]) => [d, v]));
+  }
+
+  // Today's points, from this run's own figures.
+  const fxRates = next.fx && !next.fx.stale && next.fx.rates;
+  const gold = next.metals && !next.metals.stale && next.metals.gold;
+  const brent = next.oil && !next.oil.stale && next.oil.brent;
+  if (fxRates) {
+    series.usd.set(next.fx.date, fxRates.usd);
+    series.eur.set(next.fx.date, fxRates.eur);
+    if (gold) series.gold24.set(dayOf(gold.at), round((gold.usd / OUNCE_G) * fxRates.usd, 2));
+  }
+  if (brent) series.brent.set(dayOf(brent.at), brent.usd);
+
+  // Fill from Yahoo when a series is short or has a gap of more than 4 days
+  // at its end (the workflow was paused); days already held are kept.
+  const today = new Date().toISOString().slice(0, 10);
+  const needs = Object.values(series).some((m) => {
+    if (m.size < 250) return true;
+    const days = [...m.keys()].sort();
+    const prior = days.filter((d) => d < today);
+    const last = prior[prior.length - 1];
+    return !last || (Date.parse(today) - Date.parse(last)) / 864e5 > 4;
+  });
+  let source = current.source || 'Daily figures recorded by the price fetch';
+  if (needs) {
+    try {
+      const back = await historyBackfill();
+      for (const k of Object.keys(series)) {
+        for (const [d, v] of back[k]) if (!series[k].has(d)) series[k].set(d, v);
+      }
+      source = 'Daily figures recorded by the price fetch; earlier days from Yahoo Finance closes';
+    } catch (e) {
+      console.warn(`  history backfill: ${e.message}`);
+    }
+  }
+
+  const cutoff = new Date(Date.now() - HISTORY_DAYS * 864e5).toISOString().slice(0, 10);
+  const out = { source, series: {} };
+  for (const [k, m] of Object.entries(series)) {
+    out.series[k] = [...m].filter(([d]) => d >= cutoff).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  }
+
+  const text = `${JSON.stringify(out)}\n`;
+  let before = '';
+  try { before = fs.readFileSync(HISTORY, 'utf8'); } catch { /* first run */ }
+  if (text !== before) {
+    fs.writeFileSync(HISTORY, text);
+    console.log(`  History: ${Object.entries(out.series).map(([k, s]) => `${k} ${s.length}`).join(', ')} days`);
+  }
+}
+
 // --- Commodities: public Egyptian price pages ------------------------------
 
 /** Page text with tags gone, Arabic-Indic digits made Western, and spaces collapsed. */
@@ -410,6 +525,9 @@ async function main() {
 
   if (!ok) throw new Error('Every source failed; nothing published.');
 
+  // The trend history is a nicety: a failure there never blocks prices.
+  try { await history(next); } catch (e) { console.warn(`  history: ${e.message}`); }
+
   // fetched moves on every run, so only a figure moving is worth a commit.
   const strip = (o) => JSON.stringify({ ...o, fetched: undefined });
   if (strip(current) === strip(next)) {
@@ -430,4 +548,4 @@ if (require.main === module) {
   main().catch((e) => { console.error(`\n  ${e.message}\n`); process.exit(1); });
 }
 
-module.exports = { depositsBlock, main };
+module.exports = { depositsBlock, history, main };

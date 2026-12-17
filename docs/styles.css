@@ -522,3 +522,65 @@ th .sort:hover { color: var(--accent); }
   #prices-host .cards { grid-template-columns: 1fr 1fr; gap: 10px; }
   #prices-host .card .v { font-size: 17px; }
 }
+
+/* Live Prices headline cards: direction and trend ---------------------------- */
+
+.trend-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.trend-btn {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: -4px -6px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+}
+.trend-btn:hover, .trend-btn:focus-visible { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.chg-line { margin-top: 4px; font-size: 12px; min-height: 18px; }
+.chg { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chg.up { color: var(--pos); }
+.chg.down { color: var(--neg); }
+.chg.flat { color: var(--muted); font-weight: 400; }
+
+.trend-dialog { width: min(720px, calc(100vw - 24px)); }
+.trend-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.trend-top h2 { margin: 0; }
+.trend-periods { display: flex; gap: 4px; flex-wrap: wrap; }
+.trend-periods .btn { padding: 4px 9px; font-size: 12px; }
+.trend-periods .btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.trend-summary { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.trend-summary > div { display: grid; gap: 2px; }
+.trend-summary .k { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.trend-chart { position: relative; }
+.trend-svg { display: block; width: 100%; height: auto; touch-action: none; }
+.trend-svg .grid { stroke: var(--line); stroke-width: 1; }
+.trend-svg .axis { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.trend-svg .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; stroke: var(--muted); }
+.trend-svg .area { fill: var(--muted); opacity: .08; }
+.trend-svg.up .line { stroke: var(--pos); }
+.trend-svg.up .area { fill: var(--pos); }
+.trend-svg.down .line { stroke: var(--neg); }
+.trend-svg.down .area { fill: var(--neg); }
+.trend-svg .cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.trend-svg .dot { fill: var(--ink); stroke: var(--panel); stroke-width: 2; }
+.trend-tip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 12px));
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 5px 9px;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.trend-tip strong { display: block; font-size: 13px; }
+.trend-empty { padding: 40px 0; text-align: center; }
+.trend-dialog .hint { margin: 8px 0 0; }
