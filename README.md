@@ -34,11 +34,13 @@ GBP, SAR, AED and KWD, Brent, WTI, natural gas, bitcoin, Egypt's pump prices,
 and, at the end, the latest inflation and policy interest rates for Egypt and
 the US.
 
-- Gold, bitcoin and currencies are read in the browser from
+- Gold, silver, bitcoin and currencies are read in the browser from
   gold-api.com and fawazahmed0/exchange-api each time the tab is open, and
   every minute after. Gram prices are world spot × the market dollar rate,
   before workmanship and stamp, so shop prices differ a little.
-- Oil comes from `docs/prices.json`, written every two hours by
+- Oil, gas, gold, silver and copper on world markets come from each
+  market's page on tradingeconomics.com (Yahoo Finance, then Stooq, when a
+  page can't be read), published to `docs/prices.json` every two hours by
   `.github/workflows/prices.yml` (`npm run fetch:prices`). That file is also
   the fallback for everything else.
 - Fuel prices are set by the government, so they are typed into the `FUEL`

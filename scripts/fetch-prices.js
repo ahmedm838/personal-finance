@@ -36,6 +36,7 @@ const FUEL = {
     { id: 'diesel', label: 'Diesel (solar)', unit: 'litre', price: 22.50, previous: 20.50 },
     { id: 'cng', label: 'Natural gas for cars', unit: 'm³', price: 15.50, previous: 13.00 },
     { id: 'lpg', label: 'Household gas cylinder', unit: '12.5 kg', price: 300, previous: 275 },
+    { id: 'lpg25', label: 'Gas cylinder, commercial', unit: '25 kg', price: 600, previous: 550 },
   ],
 };
 
@@ -164,7 +165,11 @@ async function spot(symbol, lo, hi) {
 }
 
 async function metals() {
-  return { source: 'gold-api.com spot', gold: await spot('XAU', 500, 20000) };
+  const gold = await spot('XAU', 500, 20000);
+  // Silver is a nicety: gold alone is still worth publishing.
+  let silver = null;
+  try { silver = await spot('XAG', 5, 500); } catch (e) { console.warn(`  silver: ${e.message}`); }
+  return { source: 'gold-api.com spot', gold, ...(silver ? { silver } : {}) };
 }
 
 async function crypto() {
@@ -215,21 +220,53 @@ async function fx() {
   return { source: 'Market mid-rate (fawazahmed0/exchange-api)', date: now.date, rates, previous };
 }
 
-// --- Oil: Yahoo Finance futures, Stooq as the fallback ----------------------
+// --- Oil and world markets: Trading Economics, Yahoo and Stooq as fallbacks --
 
+/**
+ * Each market is read from its own page on tradingeconomics.com, which carries
+ * the last price in the chart data (TEChartsMeta) and the day's move in its
+ * description ("rose to 88.42 USD/Bbl ..., up 2.60% from the previous day").
+ * The markets table at /commodities is loaded behind a bot check, so it is
+ * not used. When a page cannot be read, Yahoo Finance futures stand in, then
+ * Stooq.
+ */
 const OIL = [
-  { id: 'brent', label: 'Brent crude', unit: 'barrel', yahoo: 'BZ=F', stooq: 'cb.f', lo: 10, hi: 400 },
-  { id: 'wti', label: 'WTI crude', unit: 'barrel', yahoo: 'CL=F', stooq: 'cl.f', lo: 10, hi: 400 },
-  { id: 'natgas', label: 'Natural gas (Henry Hub)', unit: 'MMBtu', yahoo: 'NG=F', stooq: 'ng.f', lo: 0.5, hi: 50 },
+  { id: 'brent', label: 'Brent crude', unit: 'barrel', te: 'brent-crude-oil', yahoo: 'BZ=F', stooq: 'cb.f', lo: 10, hi: 400 },
+  { id: 'wti', label: 'WTI crude', unit: 'barrel', te: 'crude-oil', yahoo: 'CL=F', stooq: 'cl.f', lo: 10, hi: 400 },
+  { id: 'natgas', label: 'Natural gas (Henry Hub)', unit: 'MMBtu', te: 'natural-gas', yahoo: 'NG=F', stooq: 'ng.f', lo: 0.5, hi: 50 },
+  { id: 'gold', label: 'Gold', unit: 'troy oz', te: 'gold', yahoo: 'GC=F', stooq: 'gc.f', lo: 500, hi: 20000 },
+  { id: 'silver', label: 'Silver', unit: 'troy oz', te: 'silver', yahoo: 'SI=F', stooq: 'si.f', lo: 5, hi: 500 },
+  { id: 'copper', label: 'Copper', unit: 'lb', te: 'copper', yahoo: 'HG=F', stooq: 'hg.f', lo: 1, hi: 30 },
 ];
+
+async function fromTradingEconomics(o) {
+  const html = await getText(`https://tradingeconomics.com/commodity/${o.te}`);
+  const m = html.match(/TEChartsMeta\s*=\s*(\[[\s\S]*?\]);/);
+  if (!m) throw new Error(`Trading Economics: no chart data on the ${o.te} page`);
+  const meta = (JSON.parse(m[1]) || [])[0] || {};
+  const price = plausible(meta.last ?? meta.value, o.lo, o.hi, o.label);
+
+  // "... up 0.71% from the previous day" gives the previous close.
+  let previous = null;
+  const desc = (html.match(/<meta[^>]*name="description"[^>]*content="([^"]*)"/i) || [])[1] || '';
+  const move = desc.match(/\b(up|down)\s+([\d.]+)%\s+from the previous day/i);
+  if (move) {
+    const pct = Number(move[2]) * (move[1].toLowerCase() === 'down' ? -1 : 1);
+    if (Number.isFinite(pct) && pct > -100) previous = round(price / (1 + pct / 100), 4);
+  } else if (/\bunchanged\b/i.test(desc)) {
+    previous = price;
+  }
+
+  return { usd: round(price, 4), previous, at: new Date().toISOString(), source: 'Trading Economics' };
+}
 
 async function fromYahoo(o) {
   const body = await getJson(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(o.yahoo)}?range=1d&interval=1h`);
   const meta = body.chart && body.chart.result && body.chart.result[0] && body.chart.result[0].meta;
   if (!meta) throw new Error(`Yahoo: no quote for ${o.yahoo}`);
   return {
-    usd: round(plausible(meta.regularMarketPrice, o.lo, o.hi, o.label), 3),
-    previous: Number.isFinite(meta.chartPreviousClose) ? round(meta.chartPreviousClose, 3) : null,
+    usd: round(plausible(meta.regularMarketPrice, o.lo, o.hi, o.label), 4),
+    previous: Number.isFinite(meta.chartPreviousClose) ? round(meta.chartPreviousClose, 4) : null,
     at: meta.regularMarketTime ? new Date(meta.regularMarketTime * 1000).toISOString() : new Date().toISOString(),
     source: 'Yahoo Finance',
   };
@@ -240,23 +277,24 @@ async function fromStooq(o) {
   const [, row] = csv.trim().split(/\r?\n/);
   const [, date, time, close] = (row || '').split(',');
   return {
-    usd: round(plausible(close, o.lo, o.hi, o.label), 3),
+    usd: round(plausible(close, o.lo, o.hi, o.label), 4),
     previous: null,
     at: date && time ? new Date(`${date}T${time}Z`).toISOString() : new Date().toISOString(),
     source: 'Stooq',
   };
 }
 
-async function oil() {
+async function oil(current = {}) {
   const out = {};
   for (const o of OIL) {
-    let quote;
-    try { quote = await fromYahoo(o); } catch (e) {
-      console.warn(`  ${o.label}: ${e.message}; trying Stooq`);
-      quote = await fromStooq(o);
+    let quote = null;
+    for (const [name, fn] of [['Trading Economics', fromTradingEconomics], ['Yahoo', fromYahoo], ['Stooq', fromStooq]]) {
+      try { quote = await fn(o); break; } catch (e) { console.warn(`  ${o.label}: ${name}: ${e.message}`); }
     }
-    out[o.id] = { label: o.label, unit: o.unit, ...quote };
+    if (quote) out[o.id] = { label: o.label, unit: o.unit, ...quote };
+    else if (current[o.id]) out[o.id] = { ...current[o.id], stale: true };
   }
+  if (!out.brent) throw new Error('No Brent quote from any source');
   return out;
 }
 
@@ -505,7 +543,7 @@ async function main() {
   let current = {};
   try { current = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch { /* first run */ }
 
-  const sections = { metals, fx, oil, crypto };
+  const sections = { metals, fx, oil: () => oil(current.oil), crypto };
   const next = { fetched: new Date().toISOString() };
   let ok = 0;
 

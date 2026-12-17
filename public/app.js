@@ -865,16 +865,17 @@ async function liveSpot(symbol) {
 }
 
 async function loadMarket() {
-  const [snap, gold, btc, fx] = await Promise.allSettled([
+  const [snap, gold, silver, btc, fx] = await Promise.allSettled([
     getJson('prices.json'),
     liveSpot('XAU'),
+    liveSpot('XAG'),
     liveSpot('BTC'),
     liveFx(),
   ]);
   // A snapshot handed back by Refresh can be newer than the published file.
   if (snap.status === 'fulfilled' && !(market.snap && market.snap.fetched > snap.value.fetched)) market.snap = snap.value;
   const value = (r) => (r.status === 'fulfilled' ? r.value : null);
-  market.live = { gold: value(gold), btc: value(btc), fx: value(fx) };
+  market.live = { gold: value(gold), silver: value(silver), btc: value(btc), fx: value(fx) };
   market.at = Date.now();
   // Daily closes change once a day at most, so they are fetched every half hour.
   if (Date.now() - market.historyAt > 30 * 60 * 1000) {
@@ -946,6 +947,7 @@ function marketView() {
 
   return {
     gold: live.gold || snapMetals.gold || null,
+    silver: live.silver || snapMetals.silver || (s.oil && s.oil.silver) || null,
     btc: live.btc || (s.crypto && s.crypto.btc) || null,
     fx,
     oil: s.oil || null,
@@ -1232,16 +1234,22 @@ function pricesBody() {
 
   const cols = [];
 
-  cols.push(priceTable('Gold prices', ['Item', 'Price'], [
+  // Silver in Egypt: world spot per gram × the dollar rate, by fineness.
+  const silverOz = v.silver ? v.silver.usd : null;
+  const silverGram = isNum(silverOz) && isNum(usdEgp) ? (silverOz / OUNCE) * usdEgp : null;
+  const silverOf = (fine) => (isNum(silverGram) ? silverGram * (fine / 1000) : null);
+
+  cols.push(priceTable('Gold & silver prices', ['Item', 'Price'], [
     ['24K — per gram', egp(karat(24))],
     ['22K — per gram', egp(karat(22))],
     ['21K — per gram', egp(karat(21))],
     ['18K — per gram', egp(karat(18))],
     ['Gold pound (8 g of 21K)', egp(isNum(karat(21)) ? karat(21) * 8 : null)],
-    [`Ounce (${OUNCE.toFixed(2)} g of 24K)`, egp(isNum(gram24) ? gram24 * OUNCE : null)],
-    ['Ounce — world spot', usd(ounceUsd)],
+    ['Silver 999 — per gram', egp(silverOf(999), 2)],
+    ['Silver 925 — per gram', egp(silverOf(925), 2)],
+    ['Silver 800 — per gram', egp(silverOf(800), 2)],
   ], v.gold
-    ? `World spot × the market dollar rate, before workmanship and stamp, so shop prices run a little different. Spot as of ${stamp(v.gold.at)}.`
+    ? `World spot × the market dollar rate, before workmanship and stamp, so shop prices run a little different. Gold spot as of ${stamp(v.gold.at)}${v.silver ? `, silver ${stamp(v.silver.at)}` : ''}.`
     : 'Gold price unavailable right now.'));
 
   cols.push(priceTable('Exchange rates', ['Currency', 'EGP'], [
@@ -1254,16 +1262,30 @@ function pricesBody() {
     ? `${v.fx.source}, ${asDate(v.fx.date)}. Bank buy and sell prices sit either side of this.`
     : 'Exchange rates unavailable right now.'));
 
+  // The day's move, from the previous close each source publishes.
+  const dayMove = (now, prev) => {
+    if (!isNum(now) || !isNum(prev) || !prev) return '';
+    const p = ((now - prev) / prev) * 100;
+    return el('span', { className: `chg ${p > 0 ? 'up' : p < 0 ? 'down' : ''}`, textContent: `${p > 0 ? '+' : ''}${p.toFixed(2)}%` });
+  };
+  const WORLD = [
+    ['brent', 2], ['wti', 2], ['natgas', 3], ['gold', 2], ['silver', 2], ['copper', 3],
+  ];
   const oilRows = v.oil
-    ? ['brent', 'wti', 'natgas'].filter((k) => v.oil[k]).map((k) => {
+    ? WORLD.filter(([k]) => v.oil[k]).map(([k, dp]) => {
       const o = v.oil[k];
-      return [`${o.label} / ${o.unit}`, usd(o.usd)];
+      return [
+        [o.label, el('span', { className: 'muted unit', textContent: ` / ${o.unit}` })],
+        usd(o.usd, dp),
+        dayMove(o.usd, o.previous),
+      ];
     })
     : [];
-  if (v.btc) oilRows.push(['Bitcoin', usd(v.btc.usd, 0)]);
-  cols.push(priceTable('Oil & world markets', ['Market', 'USD'], oilRows.length ? oilRows : [['Not published yet', '—']],
+  if (v.btc) oilRows.push(['Bitcoin', usd(v.btc.usd, 0), '']);
+  const worldSources = v.oil ? [...new Set(WORLD.map(([k]) => v.oil[k] && v.oil[k].source).filter(Boolean))].join(', ') : '';
+  cols.push(priceTable('Oil & world markets', ['Market', 'USD', 'Day'], oilRows.length ? oilRows : [['Not published yet', '—', '']],
     v.oil
-      ? `Oil is futures prices, ${v.oil.brent ? `${v.oil.brent.source}, ` : ''}as of ${stamp((v.oil.brent || {}).at)}; refreshed every two hours.${v.oil.stale ? ' The last fetch failed, so these may be old.' : ''}`
+      ? `From ${worldSources || 'the markets'}, as of ${stamp((v.oil.brent || {}).at)}; refreshed every two hours. Oil, gas and copper are futures; gold and silver are spot.${v.oil.stale || Object.values(v.oil).some((o) => o && o.stale) ? ' The last fetch failed for some of these, so they may be old.' : ''}`
       : 'Oil prices appear once the scheduled price fetch has run.'));
 
   if (v.fuel) {
