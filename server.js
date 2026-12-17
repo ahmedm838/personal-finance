@@ -179,6 +179,28 @@ app.delete('/api/:table/rows/:index', requireAuth, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+app.post('/api/:table/rows/:index/move', requireAuth, async (req, res, next) => {
+  try {
+    const def = tableOr404(req, res);
+    if (!def) return;
+    if (def.keyed) return res.status(400).json({ error: 'Rows cannot be moved in this table.' });
+
+    const { db } = await load();
+    const rows = db[req.params.table];
+    const i = Number(req.params.index);
+    const to = Number(req.body && req.body.to);
+    if (!Number.isInteger(i) || i < 0 || i >= rows.length) {
+      return res.status(404).json({ error: 'Row not found.' });
+    }
+    if (!Number.isInteger(to) || to < 0 || to >= rows.length) {
+      return res.status(400).json({ error: 'Nowhere to move the row to.' });
+    }
+    rows.splice(to, 0, rows.splice(i, 1)[0]);
+    await save();
+    res.json(await payload());
+  } catch (e) { next(e); }
+});
+
 app.get('/api/download', requireAuth, (req, res) => {
   res.download(DATA_FILE, 'finance.xlsx');
 });

@@ -478,6 +478,22 @@ const routes = [
     persist();
     return payload();
   }],
+  // The arrows on a row: take it out and put it back at the new position.
+  ['POST', /^\/api\/([^/]+)\/rows\/(\d+)\/move$/, async (m, body) => {
+    requireAuth();
+    const def = tableOr404(m[1]);
+    if (def.keyed) throw new ApiError(400, 'Rows cannot be moved in this table.');
+    await loadDb();
+
+    const rows = db[m[1]];
+    const i = rowAt(m[1], m[2]);
+    const to = Number(body && body.to);
+    if (!Number.isInteger(to) || to < 0 || to >= rows.length) throw new ApiError(400, 'Nowhere to move the row to.');
+    rows.splice(to, 0, rows.splice(i, 1)[0]);
+    persist();
+    return payload();
+  }],
+
   // Refresh on Live Prices: run the price workflow on GitHub, wait for it,
   // and hand back the snapshot it wrote. Pages itself can take minutes to
   // publish the new file, so the snapshot is read from the repo directly.

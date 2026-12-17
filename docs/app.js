@@ -451,8 +451,11 @@ function renderGrid(name) {
   held[name] = entries.map((e) => e.i);
   const visibleRows = entries.map((e) => e.row);
 
+  // Arrows only make sense while the table shows its stored order.
+  const movable = def.movable && !order;
+
   const tbody = el('tbody');
-  entries.forEach(({ row, i }) => {
+  entries.forEach(({ row, i }, k) => {
     const tr = el('tr');
     for (const col of def.columns) {
       const td = el('td', { className: numeric(col) ? 'num' : '' });
@@ -475,6 +478,24 @@ function renderGrid(name) {
     }
 
     const actions = [];
+    if (movable) {
+      // Swap places with the row drawn next to it, so a filtered list still
+      // moves one visible step at a time.
+      const arrow = (glyph, title, neighbour) => {
+        const b = el('button', { className: 'icon-btn move', textContent: glyph, title, type: 'button' });
+        b.setAttribute('aria-label', title);
+        if (!neighbour) b.disabled = true;
+        else {
+          b.addEventListener('click', () => {
+            delete held[name];
+            mutate('POST', `/api/${name}/rows/${i}/move`, { to: neighbour.i });
+          });
+        }
+        return b;
+      };
+      actions.push(arrow('\u25b2', 'Move up', entries[k - 1]));
+      actions.push(arrow('\u25bc', 'Move down', entries[k + 1]));
+    }
     if (def.rowEditor) {
       const edit = el('button', { className: 'icon-btn edit', textContent: '✎', title: 'Edit row', type: 'button' });
       edit.addEventListener('click', () => openRowEditor(name, i));

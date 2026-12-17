@@ -382,6 +382,9 @@ td.actions-cell { width: 1%; white-space: nowrap; padding: 0 8px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 
 .icon-btn.edit:hover { color: var(--accent); }
+.icon-btn.move { font-size: 11px; }
+.icon-btn.move:hover { color: var(--accent); }
+.icon-btn.move:disabled { opacity: 0.25; cursor: default; background: none; }
 
 .btn:disabled {
   opacity: .55;
