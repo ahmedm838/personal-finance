@@ -1,14 +1,14 @@
 {
-  "fetched": "2026-12-21T06:06:45.483Z",
+  "fetched": "2026-12-21T15:59:36.453Z",
   "metals": {
     "source": "gold-api.com spot",
     "gold": {
-      "usd": 3655.3301,
-      "at": "2026-12-21T06:06:33Z"
+      "usd": 3623.53,
+      "at": "2026-12-21T15:59:34Z"
     },
     "silver": {
-      "usd": 42.984,
-      "at": "2026-12-21T06:06:32Z"
+      "usd": 42.1885,
+      "at": "2026-12-21T15:59:33Z"
     }
   },
   "fx": {
@@ -35,57 +35,57 @@
     "brent": {
       "label": "Brent crude",
       "unit": "barrel",
-      "usd": 90.243,
-      "previous": 90.009,
-      "at": "2026-12-21T06:06:46.129Z",
+      "usd": 90.2438,
+      "previous": 89.8753,
+      "at": "2026-12-21T15:59:37.040Z",
       "source": "Trading Economics"
     },
     "wti": {
       "label": "WTI crude",
       "unit": "barrel",
-      "usd": 80.9418,
-      "previous": 80.6515,
-      "at": "2026-12-21T06:06:46.148Z",
+      "usd": 81.3225,
+      "previous": 80.5812,
+      "at": "2026-12-21T15:59:37.073Z",
       "source": "Trading Economics"
     },
     "natgas": {
       "label": "Natural gas (Henry Hub)",
       "unit": "MMBtu",
-      "usd": 3.5056,
-      "previous": 3.5691,
-      "at": "2026-12-21T06:06:46.171Z",
+      "usd": 3.4686,
+      "previous": 3.5755,
+      "at": "2026-12-21T15:59:37.168Z",
       "source": "Trading Economics"
     },
     "gold": {
       "label": "Gold",
       "unit": "troy oz",
-      "usd": 3657.31,
-      "previous": 3653.2914,
-      "at": "2026-12-21T06:06:46.198Z",
+      "usd": 3627.33,
+      "previous": 3658.7956,
+      "at": "2026-12-21T15:59:37.201Z",
       "source": "Trading Economics"
     },
     "silver": {
       "label": "Silver",
       "unit": "troy oz",
-      "usd": 43.047,
-      "previous": 42.867,
-      "at": "2026-12-21T06:06:46.284Z",
+      "usd": 42.166,
+      "previous": 42.952,
+      "at": "2026-12-21T15:59:37.293Z",
       "source": "Trading Economics"
     },
     "copper": {
       "label": "Copper",
       "unit": "lb",
-      "usd": 5.4426,
-      "previous": 5.3743,
-      "at": "2026-12-21T06:06:46.307Z",
+      "usd": 5.4139,
+      "previous": 5.3848,
+      "at": "2026-12-21T15:59:37.387Z",
       "source": "Trading Economics"
     }
   },
   "crypto": {
     "source": "gold-api.com",
     "btc": {
-      "usd": 45698.3203,
-      "at": "2026-12-21T06:06:33Z"
+      "usd": 45115.5313,
+      "at": "2026-12-21T15:59:35Z"
     }
   },
   "fuel": {
@@ -204,7 +204,8 @@
         "id": "sugar",
         "label": "Sugar (Al Doha)",
         "unit": "kg",
-        "price": 36.95
+        "price": 42,
+        "previous": 36.95
       },
       {
         "id": "oil",
