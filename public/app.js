@@ -837,8 +837,8 @@ const FX_LIVE = [
 ];
 const FX_CODES = [
   ['usd', 'US dollar'], ['eur', 'Euro'], ['gbp', 'British pound'],
-  ['sar', 'Saudi riyal'], ['aed', 'UAE dirham'], ['kwd', 'Kuwaiti dinar'],
-  ['qar', 'Qatari riyal'],
+  ['sar', 'Saudi riyal'], ['aed', 'UAE dirham'], ['qar', 'Qatari riyal'],
+  ['kwd', 'Kuwaiti dinar'],
 ];
 const OUNCE = 31.1034768; // grams in a troy ounce
 const PRICE_REFRESH = 60 * 1000;

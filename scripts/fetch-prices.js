@@ -441,13 +441,25 @@ function numbersAfter(text, label, count, gap = 25) {
   return nums;
 }
 
-/** The first mention of `label` followed closely by `count` figures: a table row, not prose. */
-function rowAfter(text, label, count, gap = 15) {
+/**
+ * [low, high] from a meatmasr.com table row, which reads low, high, average.
+ * The page's prose also quotes an average followed by the date ("88 ... 22/12"),
+ * so a mention only counts when its average lies between its low and high.
+ */
+function priceRange(text, label) {
   for (let at = text.indexOf(label); at >= 0; at = text.indexOf(label, at + 1)) {
-    try { return numbersAfter(text.slice(at), label, count, gap); } catch { /* prose or another row: try the next */ }
+    let row;
+    try { row = numbersAfter(text.slice(at), label, 3, 15); } catch { continue; }
+    const [lo, hi, avg] = row;
+    if (lo <= avg && avg <= hi) return [lo, hi];
   }
-  throw new Error(`no table row for "${label}"`);
+  throw new Error(`no low/high/average row for "${label}"`);
 }
+
+/** The last published item, unless its range is upside down (a past misread). */
+const soundPrior = (prior, base) => (
+  prior && !(Array.isArray(prior.price) && prior.price[0] > prior.price[1]) ? prior : base
+);
 
 const COMMODITY_PAGES = {
   meat: 'https://www.meatmasr.com/',
@@ -456,13 +468,13 @@ const COMMODITY_PAGES = {
 /** Each reader returns a price (a number or [low, high]) from its page's text. */
 const COMMODITY_READERS = {
   beef: ['meat', (t) => {
-    const [lo, hi] = rowAfter(t, 'اللحم الكندوز', 2);
+    const [lo, hi] = priceRange(t, 'اللحم الكندوز');
     return [plausible(lo, 100, 2000, 'beef'), plausible(hi, 100, 2000, 'beef')];
   }],
   chicken: ['meat', (t) => {
-    // "الفراخ البيضاء تسليم المزرعة" is the farm price; rowAfter skips it, as
+    // "الفراخ البيضاء تسليم المزرعة" is the farm price; priceRange skips it, as
     // words, not figures, follow the label there.
-    const [lo, hi] = rowAfter(t, 'الفراخ البيضاء', 2);
+    const [lo, hi] = priceRange(t, 'الفراخ البيضاء');
     return [plausible(lo, 20, 400, 'chicken'), plausible(hi, 20, 400, 'chicken')];
   }],
 };
@@ -512,7 +524,7 @@ async function commodities(current) {
       const price = shelf[base.id];
       return samePrice(price, prior.price) ? { ...base, price, previous: prior.previous } : { ...base, price, previous: prior.price };
     }
-    const prior = last.get(base.id) || base;
+    const prior = soundPrior(last.get(base.id), base);
     // Typed-in items take their figures from the block above.
     const reader = COMMODITY_READERS[base.id];
     if (!reader) return base;
