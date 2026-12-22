@@ -1363,7 +1363,7 @@ function pricesBody() {
       return isNum(x) ? f(x) : '—';
     };
     cols.push(priceTable('Commodities prices', ['Item', 'EGP'], v.commodities.items.map((c) => [
-      [c.label, el('span', { className: 'muted unit', textContent: ` / ${c.unit}` })],
+      [c.label, el('div', { className: 'muted unit', textContent: `per ${c.unit}` })],
       price(c.price),
     ]), `${v.commodities.note}. Checked ${asDate(v.commodities.checked)}.`));
   }
