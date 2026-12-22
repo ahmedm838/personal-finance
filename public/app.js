@@ -838,6 +838,7 @@ const FX_LIVE = [
 const FX_CODES = [
   ['usd', 'US dollar'], ['eur', 'Euro'], ['gbp', 'British pound'],
   ['sar', 'Saudi riyal'], ['aed', 'UAE dirham'], ['kwd', 'Kuwaiti dinar'],
+  ['qar', 'Qatari riyal'],
 ];
 const OUNCE = 31.1034768; // grams in a troy ounce
 const PRICE_REFRESH = 60 * 1000;
@@ -1361,10 +1362,9 @@ function pricesBody() {
       if (Array.isArray(x) && x.length === 2 && x.every(isNum)) return `${f(x[0])}–${f(x[1])}`;
       return isNum(x) ? f(x) : '—';
     };
-    cols.push(priceTable('Commodities prices', ['Item', 'EGP', 'Was'], v.commodities.items.map((c) => [
+    cols.push(priceTable('Commodities prices', ['Item', 'EGP'], v.commodities.items.map((c) => [
       [c.label, el('span', { className: 'muted unit', textContent: ` / ${c.unit}` })],
       price(c.price),
-      el('span', { className: 'muted', textContent: c.previous == null ? '' : price(c.previous) }),
     ]), `${v.commodities.note}. Checked ${asDate(v.commodities.checked)}.`));
   }
 

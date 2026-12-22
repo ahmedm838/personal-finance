@@ -130,7 +130,7 @@ function depositsBlock(macro = MACRO) {
   return { ...DEPOSITS, items };
 }
 
-const FX_CODES = ['usd', 'eur', 'gbp', 'sar', 'aed', 'kwd'];
+const FX_CODES = ['usd', 'eur', 'gbp', 'sar', 'aed', 'kwd', 'qar'];
 
 async function getJson(url, init = {}) {
   const res = await fetch(url, {
