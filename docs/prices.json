@@ -145,6 +145,101 @@
       }
     ]
   },
+  "tariffs": {
+    "checked": "2026-12-23",
+    "note": "Household rates, before service fees, sewage and taxes. Electricity: above 100 kWh the first 200 kWh are all at 1.15, and above 650 kWh the whole month is at one rate. Water rates are as reported in the press",
+    "groups": [
+      {
+        "id": "electricity",
+        "label": "Electricity",
+        "unit": "kWh",
+        "since": "Aug 2026",
+        "items": [
+          {
+            "label": "0–50",
+            "price": 0.68,
+            "previous": 0.68
+          },
+          {
+            "label": "51–100",
+            "price": 0.98,
+            "previous": 0.78
+          },
+          {
+            "label": "101–200",
+            "price": 1.15,
+            "previous": 0.95
+          },
+          {
+            "label": "201–350",
+            "price": 1.73,
+            "previous": 1.55
+          },
+          {
+            "label": "351–650",
+            "price": 2.14,
+            "previous": 1.95
+          },
+          {
+            "label": "651–1,000",
+            "price": 2.41,
+            "previous": 2.1
+          },
+          {
+            "label": "Over 1,000",
+            "price": 2.74,
+            "previous": 2.58
+          }
+        ]
+      },
+      {
+        "id": "water",
+        "label": "Water",
+        "unit": "m³",
+        "items": [
+          {
+            "label": "0–10",
+            "price": 2
+          },
+          {
+            "label": "11–20",
+            "price": 3
+          },
+          {
+            "label": "21–30",
+            "price": 4
+          },
+          {
+            "label": "Over 30",
+            "price": 4.5
+          }
+        ]
+      },
+      {
+        "id": "gas",
+        "label": "Natural gas",
+        "unit": "m³",
+        "since": "Mar 2026",
+        "items": [
+          {
+            "label": "0–30",
+            "price": 6,
+            "previous": 5
+          },
+          {
+            "label": "31–60",
+            "price": 8,
+            "previous": 6
+          },
+          {
+            "label": "Over 60",
+            "price": 12,
+            "previous": 9
+          }
+        ]
+      }
+    ]
+  },
   "commodities": {
     "checked": "2026-12-23",
     "note": "Consumer prices. Eggs to pasta are HyperOne shelf prices and meat and chicken market prices from meatmasr.com, both read every two hours and on Refresh; steel and cement are updated by hand. Prices vary by area and shop",

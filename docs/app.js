@@ -974,6 +974,7 @@ function marketView() {
     fx,
     oil: s.oil || null,
     fuel: s.fuel || null,
+    tariffs: s.tariffs || null,
     commodities: s.commodities || null,
     macro: s.macro || null,
     deposits: s.deposits || null,
@@ -1316,6 +1317,24 @@ function pricesBody() {
       isNum(f.price) ? f.price.toFixed(2) : '—',
       el('span', { className: 'muted', textContent: isNum(f.previous) ? f.previous.toFixed(2) : '' }),
     ]), `Official prices since ${asDate(v.fuel.effective)}. ${v.fuel.note}.`));
+  }
+
+  if (v.tariffs && v.tariffs.groups && v.tariffs.groups.length) {
+    cols.push(priceTable('Egypt tariffs', ['Monthly use', 'EGP', 'Was'], v.tariffs.groups.flatMap((g) => [
+      [
+        [
+          el('strong', { textContent: g.label }),
+          el('span', { className: 'muted unit', textContent: ` / ${g.unit}${g.since ? ` · since ${g.since}` : ''}` }),
+        ],
+        '',
+        '',
+      ],
+      ...g.items.map((t) => [
+        `${t.label} ${g.unit}`,
+        isNum(t.price) ? t.price.toFixed(2) : '—',
+        el('span', { className: 'muted', textContent: isNum(t.previous) ? t.previous.toFixed(2) : '' }),
+      ]),
+    ]), `${v.tariffs.note}. Checked ${asDate(v.tariffs.checked)}.`));
   }
 
   if (v.macro && v.macro.items && v.macro.items.length) {

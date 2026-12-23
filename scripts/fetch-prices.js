@@ -41,6 +41,51 @@ const FUEL = {
 };
 
 /**
+ * Household utility tariffs, in pounds per unit by monthly use. Set by
+ * decree, so like fuel they are typed in here:
+ *   Electricity — EgyptERA (egyptera.org), statement of 1 Aug 2026
+ *   Water       — Holding Company for Water and Wastewater, as reported in the
+ *                 press; it said in Aug 2026 that no increase was approved
+ *   Gas         — fuel pricing committee, March 2026
+ * `previous` is left out where the figure before is not known.
+ */
+const TARIFFS = {
+  checked: '2026-12-23',
+  note: 'Household rates, before service fees, sewage and taxes. Electricity: above 100 kWh the first 200 kWh are all at 1.15, and above 650 kWh the whole month is at one rate. Water rates are as reported in the press',
+  groups: [
+    {
+      id: 'electricity', label: 'Electricity', unit: 'kWh', since: 'Aug 2026',
+      items: [
+        { label: '0–50', price: 0.68, previous: 0.68 },
+        { label: '51–100', price: 0.98, previous: 0.78 },
+        { label: '101–200', price: 1.15, previous: 0.95 },
+        { label: '201–350', price: 1.73, previous: 1.55 },
+        { label: '351–650', price: 2.14, previous: 1.95 },
+        { label: '651–1,000', price: 2.41, previous: 2.10 },
+        { label: 'Over 1,000', price: 2.74, previous: 2.58 },
+      ],
+    },
+    {
+      id: 'water', label: 'Water', unit: 'm³',
+      items: [
+        { label: '0–10', price: 2.00 },
+        { label: '11–20', price: 3.00 },
+        { label: '21–30', price: 4.00 },
+        { label: 'Over 30', price: 4.50 },
+      ],
+    },
+    {
+      id: 'gas', label: 'Natural gas', unit: 'm³', since: 'Mar 2026',
+      items: [
+        { label: '0–30', price: 6.00, previous: 5.00 },
+        { label: '31–60', price: 8.00, previous: 6.00 },
+        { label: 'Over 60', price: 12.00, previous: 9.00 },
+      ],
+    },
+  ],
+};
+
+/**
  * Everyday commodity prices in Egypt. Meat and chicken are read from
  * meatmasr.com on every run (see commodities() below); the figures here are
  * the fallback when the page cannot be read. Eggs to pasta are read from their
@@ -569,6 +614,7 @@ async function main() {
     }
   }
   next.fuel = FUEL;
+  next.tariffs = TARIFFS;
   next.commodities = await commodities(current.commodities);
   next.macro = MACRO;
   next.deposits = depositsBlock();
