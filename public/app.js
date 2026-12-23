@@ -1319,24 +1319,6 @@ function pricesBody() {
     ]), `Official prices since ${asDate(v.fuel.effective)}. ${v.fuel.note}.`));
   }
 
-  if (v.tariffs && v.tariffs.groups && v.tariffs.groups.length) {
-    cols.push(priceTable('Egypt tariffs', ['Monthly use', 'EGP', 'Was'], v.tariffs.groups.flatMap((g) => [
-      [
-        [
-          el('strong', { textContent: g.label }),
-          el('span', { className: 'muted unit', textContent: ` / ${g.unit}${g.since ? ` · since ${g.since}` : ''}` }),
-        ],
-        '',
-        '',
-      ],
-      ...g.items.map((t) => [
-        `${t.label} ${g.unit}`,
-        isNum(t.price) ? t.price.toFixed(2) : '—',
-        el('span', { className: 'muted', textContent: isNum(t.previous) ? t.previous.toFixed(2) : '' }),
-      ]),
-    ]), `${v.tariffs.note}. Checked ${asDate(v.tariffs.checked)}.`));
-  }
-
   if (v.macro && v.macro.items && v.macro.items.length) {
     const sources = [...new Set(v.macro.items.map((m) => m.source))].join(', ');
     cols.push(priceTable('Inflation & interest rates', ['Measure', 'Rate', 'Was'], v.macro.items.map((m) => [
@@ -1385,6 +1367,32 @@ function pricesBody() {
       [c.label, el('div', { className: 'muted unit', textContent: `per ${c.unit}` })],
       price(c.price),
     ]), `${v.commodities.note}. Checked ${asDate(v.commodities.checked)}.`));
+  }
+
+  // Utility tariffs come last, one table each. A group's unit follows each
+  // bracket; `per` is a unit that only the heading carries.
+  for (const t of (v.tariffs && v.tariffs.tables) || []) {
+    const money = (x, g) => (isNum(x) ? `${g.currency === 'USD' ? '$' : ''}${x.toFixed(2)}` : '');
+    const row = (label, now, was, extra) => [
+      label, now, ...(t.hidePrevious ? [] : [el('span', { className: 'muted', textContent: was })]), ...(t.extra ? [extra] : []),
+    ];
+    cols.push(priceTable(
+      `Egypt tariffs · ${t.label}`,
+      row('Monthly use', 'Price', 'Was', t.extra && t.extra.label).map((c) => (c && c.textContent) || c),
+      t.groups.flatMap((g) => [
+        row([
+          el('strong', { textContent: g.label }),
+          el('span', { className: 'muted unit', textContent: ` / ${g.per || g.unit}${g.since ? ` · since ${g.since}` : ''}` }),
+        ], '', '', ''),
+        ...g.items.map((i) => row(
+          g.unit && /\d$/.test(i.label) ? `${i.label} ${g.unit}` : i.label,
+          money(i.price, g) || '—',
+          money(i.previous, g),
+          t.extra && isNum(i[t.extra.key]) ? i[t.extra.key].toFixed(t.extra.key === 'fee' ? 0 : 2) : '',
+        )),
+      ]),
+      `${t.note}. Checked ${asDate(v.tariffs.checked)}.`,
+    ));
   }
 
   out.push(el('div', { className: 'columns prices-grid' }, cols));

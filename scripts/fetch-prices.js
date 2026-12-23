@@ -41,45 +41,93 @@ const FUEL = {
 };
 
 /**
- * Household utility tariffs, in pounds per unit by monthly use. Set by
- * decree, so like fuel they are typed in here:
- *   Electricity — EgyptERA (egyptera.org), statement of 1 Aug 2026
+ * Utility tariffs, one table each. Set by decree, so like fuel they are typed
+ * in here. In pounds per unit unless the group says `currency: 'USD'`:
+ *   Electricity — EgyptERA (egyptera.org): household energy from its statement
+ *                 of 1 Aug 2026, commercial and industrial from its April 2026
+ *                 tariff page. Household service fees from the press (Aug 2026);
+ *                 the others are the ones on EgyptERA's page
  *   Water       — Holding Company for Water and Wastewater, as reported in the
- *                 press; it said in Aug 2026 that no increase was approved
- *   Gas         — fuel pricing committee, March 2026
+ *                 press. Sewage is SEWAGE_SHARE of the water price
+ *                 (Prime Minister's decree 1012 of 2018)
+ *   Gas         — fuel pricing committee, March 2026; industry from decree
+ *                 3946 of 2026, brick kilns from decree 2598 of 2026
  * `previous` is left out where the figure before is not known.
  */
+const SEWAGE_SHARE = 0.75;
+const water = (label, price) => ({ label, price, sewage: Number((price * SEWAGE_SHARE).toFixed(3)) });
+
 const TARIFFS = {
   checked: '2026-12-23',
-  note: 'Household rates, before service fees, sewage and taxes. Electricity: above 100 kWh the first 200 kWh are all at 1.15, and above 650 kWh the whole month is at one rate. Water rates are as reported in the press',
-  groups: [
+  tables: [
     {
-      id: 'electricity', label: 'Electricity', unit: 'kWh', since: 'Aug 2026',
-      items: [
-        { label: '0–50', price: 0.68, previous: 0.68 },
-        { label: '51–100', price: 0.98, previous: 0.78 },
-        { label: '101–200', price: 1.15, previous: 0.95 },
-        { label: '201–350', price: 1.73, previous: 1.55 },
-        { label: '351–650', price: 2.14, previous: 1.95 },
-        { label: '651–1,000', price: 2.41, previous: 2.10 },
-        { label: 'Over 1,000', price: 2.74, previous: 2.58 },
+      id: 'electricity', label: 'Electricity', extra: { key: 'fee', label: 'خدمة عملاء' },
+      note: 'EGP per kWh; خدمة عملاء is EGP a month. Homes: above 100 kWh the first 200 kWh are all at 1.15, and above 650 kWh the whole month is at one rate. Shops: each rate counts from the first kWh, except 601–1,000, which adds to the first 600 at 2.64',
+      groups: [
+        {
+          label: 'Household', unit: 'kWh', since: 'Aug 2026, billed from Sep',
+          items: [
+            { label: '0–50', price: 0.68, previous: 0.68, fee: 3 },
+            { label: '51–100', price: 0.98, previous: 0.78, fee: 6 },
+            { label: '101–200', price: 1.15, previous: 0.95, fee: 12 },
+            { label: '201–350', price: 1.73, previous: 1.55, fee: 20 },
+            { label: '351–650', price: 2.14, previous: 1.95, fee: 50 },
+            { label: '651–1,000', price: 2.41, previous: 2.10, fee: 60 },
+            { label: 'Over 1,000', price: 2.74, previous: 2.58, fee: 100 },
+          ],
+        },
+        {
+          label: 'Commercial', unit: 'kWh', since: 'Apr 2026',
+          items: [
+            { label: '0–100', price: 1.62, previous: 0.85, fee: 5 },
+            { label: '101–250', price: 2.16, previous: 1.68, fee: 15 },
+            { label: '251–600', price: 2.64, previous: 2.20, fee: 20 },
+            { label: '601–1,000', price: 2.74, previous: 2.27, fee: 25 },
+            { label: 'Over 1,000', price: 2.79, previous: 2.33, fee: 40 },
+          ],
+        },
+        {
+          label: 'Industrial', unit: 'kWh', since: 'Apr 2026',
+          items: [
+            { label: 'Low voltage, 380 V', price: 2.74, previous: 2.34, fee: 15 },
+            { label: 'Medium, 11–22 kV', price: 2.55, previous: 1.94, fee: 35 },
+            { label: 'High, 33–66 kV', price: 2.05, previous: 1.74, fee: 35 },
+            { label: 'Extra high, 132–220 kV', price: 1.89, fee: 35 },
+          ],
+        },
       ],
     },
     {
-      id: 'water', label: 'Water', unit: 'm³',
-      items: [
-        { label: '0–10', price: 2.00 },
-        { label: '11–20', price: 3.00 },
-        { label: '21–30', price: 4.00 },
-        { label: 'Over 30', price: 4.50 },
+      id: 'water', label: 'Water', extra: { key: 'sewage', label: 'قيمة الصرف' }, hidePrevious: true,
+      note: 'EGP per m³, before fees and taxes. قيمة الصرف is taken as 75% of the water price, the share in the 2018 decree. Water rates are as reported in the press',
+      groups: [
+        { label: 'Household', unit: 'm³', items: [water('0–10', 2.00), water('11–20', 3.00), water('21–30', 4.00), water('Over 30', 4.50)] },
       ],
     },
     {
-      id: 'gas', label: 'Natural gas', unit: 'm³', since: 'Mar 2026',
-      items: [
-        { label: '0–30', price: 6.00, previous: 5.00 },
-        { label: '31–60', price: 8.00, previous: 6.00 },
-        { label: 'Over 60', price: 12.00, previous: 9.00 },
+      id: 'gas', label: 'Natural gas',
+      note: 'Commercial here means cafés, restaurants, hotels and hospitals, which EGPC lists on the household brackets. Factories on a contract price formula pay that instead',
+      groups: [
+        {
+          label: 'Household & commercial', unit: 'm³', since: 'Mar 2026',
+          items: [
+            { label: '0–30', price: 6.00, previous: 5.00 },
+            { label: '31–60', price: 8.00, previous: 6.00 },
+            { label: 'Over 60', price: 12.00, previous: 9.00 },
+          ],
+        },
+        {
+          label: 'Industrial', per: 'MMBtu', currency: 'USD', since: '16 Dec 2026',
+          items: [
+            { label: 'Cement', price: 14.00, previous: 14.00 },
+            { label: 'Steel, non-nitrogen fertilizers, petrochemicals', price: 8.75, previous: 7.75 },
+            { label: 'Other industries', price: 7.75, previous: 6.75 },
+          ],
+        },
+        {
+          label: 'Brick kilns', per: 'MMBtu', since: '9 Dec 2026',
+          items: [{ label: 'Brick kilns', price: 330.00 }],
+        },
       ],
     },
   ],
@@ -614,10 +662,10 @@ async function main() {
     }
   }
   next.fuel = FUEL;
-  next.tariffs = TARIFFS;
   next.commodities = await commodities(current.commodities);
   next.macro = MACRO;
   next.deposits = depositsBlock();
+  next.tariffs = TARIFFS;
 
   if (!ok) throw new Error('Every source failed; nothing published.');
 

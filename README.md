@@ -45,7 +45,7 @@ the US.
   the fallback for everything else.
 - Fuel prices are set by the government, so they are typed into the `FUEL`
   block of `scripts/fetch-prices.js`. Update it when the committee moves them.
-- Household electricity, water and gas tariffs are typed into the `TARIFFS`
+- Electricity, water and gas tariffs (household, commercial, industrial) are typed into the `TARIFFS`
   block of the same file. Update it when a new tariff is announced.
 - Deposit rates at the National Bank of Egypt (NBE) and Banque Misr (BM), in
   pounds and dollars, are typed into the `DEPOSITS` block of the same file,
