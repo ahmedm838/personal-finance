@@ -70,8 +70,8 @@ const TARIFFS = {
   checked: '2026-12-23',
   tables: [
     {
-      id: 'electricity', label: 'Electricity', extras: [{ key: 'fee', label: 'خدمة عملاء', dp: 0 }],
-      note: 'EGP per kWh; خدمة عملاء is EGP a month. Homes: above 100 kWh the first 200 kWh are all at 1.15, and above 650 kWh the whole month is at one rate. Shops: each rate counts from the first kWh, except 601–1,000, which adds to the first 600 at 2.64',
+      id: 'electricity', label: 'Electricity', extras: [{ key: 'fee', label: 'Fees', dp: 0 }],
+      note: 'EGP per kWh; fees are the customer service charge, EGP a month. Homes: above 100 kWh the first 200 kWh are all at 1.15, and above 650 kWh the whole month is at one rate. Shops: each rate counts from the first kWh, except 601–1,000, which adds to the first 600 at 2.64',
       groups: [
         {
           label: 'Household', unit: 'kWh', since: 'Aug 2026, billed from Sep',
