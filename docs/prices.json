@@ -1,20 +1,29 @@
 {
-  "fetched": "2026-12-23T02:48:14.280Z",
+  "fetched": "2026-12-23T11:45:36.982Z",
   "metals": {
     "source": "gold-api.com spot",
     "gold": {
-      "usd": 3608.53,
-      "at": "2026-12-23T02:48:07Z"
+      "usd": 3602.4099,
+      "at": "2026-12-23T11:45:08Z"
     },
     "silver": {
-      "usd": 41.693,
-      "at": "2026-12-23T02:48:06Z"
+      "usd": 41.3535,
+      "at": "2026-12-23T11:45:07Z"
     }
   },
   "fx": {
     "source": "Market mid-rate (fawazahmed0/exchange-api)",
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "rates": {
+      "usd": 53.8006,
+      "eur": 57.4721,
+      "gbp": 68.6737,
+      "sar": 14.3468,
+      "aed": 14.6496,
+      "kwd": 173.0646,
+      "qar": 14.7804
+    },
+    "previous": {
       "usd": 53.9498,
       "eur": 57.6483,
       "gbp": 68.8478,
@@ -22,72 +31,63 @@
       "aed": 14.6902,
       "kwd": 173.0259,
       "qar": 14.8214
-    },
-    "previous": {
-      "usd": 54.2468,
-      "eur": 57.9517,
-      "gbp": 69.3099,
-      "sar": 14.422,
-      "aed": 14.7711,
-      "kwd": 175.5335,
-      "qar": 14.8296
     }
   },
   "oil": {
     "brent": {
       "label": "Brent crude",
       "unit": "barrel",
-      "usd": 93.2222,
-      "previous": 93.8983,
-      "at": "2026-12-23T02:48:14.894Z",
+      "usd": 90.7725,
+      "previous": 94.055,
+      "at": "2026-12-23T11:45:37.287Z",
       "source": "Trading Economics"
     },
     "wti": {
       "label": "WTI crude",
       "unit": "barrel",
-      "usd": 84.0786,
-      "previous": 84.357,
-      "at": "2026-12-23T02:48:14.977Z",
+      "usd": 81.5113,
+      "previous": 84.3366,
+      "at": "2026-12-23T11:45:37.368Z",
       "source": "Trading Economics"
     },
     "natgas": {
       "label": "Natural gas (Henry Hub)",
       "unit": "MMBtu",
-      "usd": 3.5081,
-      "previous": 3.576,
-      "at": "2026-12-23T02:48:15.031Z",
+      "usd": 3.5174,
+      "previous": 3.5779,
+      "at": "2026-12-23T11:45:37.390Z",
       "source": "Trading Economics"
     },
     "gold": {
       "label": "Gold",
       "unit": "troy oz",
-      "usd": 3609.72,
-      "previous": 3597.8471,
-      "at": "2026-12-23T02:48:15.053Z",
+      "usd": 3602.61,
+      "previous": 3597.2142,
+      "at": "2026-12-23T11:45:37.413Z",
       "source": "Trading Economics"
     },
     "silver": {
       "label": "Silver",
       "unit": "troy oz",
-      "usd": 41.682,
-      "previous": 41.5532,
-      "at": "2026-12-23T02:48:15.156Z",
+      "usd": 41.357,
+      "previous": 41.5523,
+      "at": "2026-12-23T11:45:37.501Z",
       "source": "Trading Economics"
     },
     "copper": {
       "label": "Copper",
       "unit": "lb",
-      "usd": 5.4064,
-      "previous": 5.3816,
-      "at": "2026-12-23T02:48:15.275Z",
+      "usd": 5.3964,
+      "previous": 5.3905,
+      "at": "2026-12-23T11:45:37.584Z",
       "source": "Trading Economics"
     }
   },
   "crypto": {
     "source": "gold-api.com",
     "btc": {
-      "usd": 46964.6289,
-      "at": "2026-12-23T02:48:08Z"
+      "usd": 47152.6406,
+      "at": "2026-12-23T11:45:09Z"
     }
   },
   "fuel": {
@@ -189,7 +189,8 @@
         "id": "eggs",
         "label": "White eggs (Hyperone)",
         "unit": "tray of 30",
-        "price": 139.95
+        "price": 136.95,
+        "previous": 139.95
       },
       {
         "id": "rice",
