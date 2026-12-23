@@ -506,31 +506,31 @@
                 "label": "0–100",
                 "price": 1.62,
                 "previous": 0.85,
-                "fee": 5
+                "fee": 10
               },
               {
                 "label": "101–250",
                 "price": 2.16,
                 "previous": 1.68,
-                "fee": 15
+                "fee": 30
               },
               {
                 "label": "251–600",
                 "price": 2.64,
                 "previous": 2.2,
-                "fee": 20
+                "fee": 40
               },
               {
                 "label": "601–1,000",
                 "price": 2.74,
                 "previous": 2.27,
-                "fee": 25
+                "fee": 60
               },
               {
                 "label": "Over 1,000",
                 "price": 2.79,
                 "previous": 2.33,
-                "fee": 40
+                "fee": 100
               }
             ]
           },

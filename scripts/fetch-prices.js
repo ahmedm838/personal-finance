@@ -45,8 +45,10 @@ const FUEL = {
  * in here. In pounds per unit unless the group says `currency: 'USD'`:
  *   Electricity — EgyptERA (egyptera.org): household energy from its statement
  *                 of 1 Aug 2026, commercial and industrial from its April 2026
- *                 tariff page. Household service fees from the press (Aug 2026);
- *                 the others are the ones on EgyptERA's page
+ *                 tariff page. Household and commercial service fees are the
+ *                 Aug 2026 ones, from the press and the electricity holding
+ *                 company; EgyptERA's page still shows the older ones. The
+ *                 industrial fees are from that page
  *   Water       — worked out from sample bills on the Holding Company's own
  *                 calculator, dsp.hcww.com.eg/calcBill, on 23 Dec 2026. Run it
  *                 at 10, 15, 20, 30 and 35 m³ (homes) and 50, 100 and 200 m³
@@ -86,11 +88,11 @@ const TARIFFS = {
         {
           label: 'Commercial', unit: 'kWh', since: 'Apr 2026',
           items: [
-            { label: '0–100', price: 1.62, previous: 0.85, fee: 5 },
-            { label: '101–250', price: 2.16, previous: 1.68, fee: 15 },
-            { label: '251–600', price: 2.64, previous: 2.20, fee: 20 },
-            { label: '601–1,000', price: 2.74, previous: 2.27, fee: 25 },
-            { label: 'Over 1,000', price: 2.79, previous: 2.33, fee: 40 },
+            { label: '0–100', price: 1.62, previous: 0.85, fee: 10 },
+            { label: '101–250', price: 2.16, previous: 1.68, fee: 30 },
+            { label: '251–600', price: 2.64, previous: 2.20, fee: 40 },
+            { label: '601–1,000', price: 2.74, previous: 2.27, fee: 60 },
+            { label: 'Over 1,000', price: 2.79, previous: 2.33, fee: 100 },
           ],
         },
         {
