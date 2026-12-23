@@ -47,21 +47,28 @@ const FUEL = {
  *                 of 1 Aug 2026, commercial and industrial from its April 2026
  *                 tariff page. Household service fees from the press (Aug 2026);
  *                 the others are the ones on EgyptERA's page
- *   Water       — Holding Company for Water and Wastewater, as reported in the
- *                 press. Sewage is SEWAGE_SHARE of the water price
- *                 (Prime Minister's decree 1012 of 2018)
+ *   Water       — worked out from sample bills on the Holding Company's own
+ *                 calculator, dsp.hcww.com.eg/calcBill, on 23 Dec 2026. Run it
+ *                 at 10, 15, 20, 30 and 35 m³ (homes) and 50, 100 and 200 m³
+ *                 (commercial, industrial) to check these. Drainage is 80% of
+ *                 the water price for homes and a flat 4.80 for other uses.
+ *                 Sustainability there goes by meter size: 20 at ½ inch, 25 at
+ *                 ¾, 30 at 1, 65 at 2, 150 at 4 and 250 at 8
  *   Gas         — fuel pricing committee, March 2026; industry from decree
  *                 3946 of 2026, brick kilns from decree 2598 of 2026
  * `previous` is left out where the figure before is not known.
  */
-const SEWAGE_SHARE = 0.75;
-const water = (label, price) => ({ label, price, sewage: Number((price * SEWAGE_SHARE).toFixed(3)) });
+const HOME_DRAINAGE = 0.8;
+const homeWater = (label, price, sustain) => ({ label, price, drainage: Number((price * HOME_DRAINAGE).toFixed(3)), sustain });
+// Commercial and industrial uses are billed alike.
+const workWater = () => [['0–50', 6.50], ['51–100', 7.00], ['Over 100', 8.00]]
+  .map(([label, price]) => ({ label, price, drainage: 4.80, sustain: [20, 250] }));
 
 const TARIFFS = {
   checked: '2026-12-23',
   tables: [
     {
-      id: 'electricity', label: 'Electricity', extra: { key: 'fee', label: 'خدمة عملاء' },
+      id: 'electricity', label: 'Electricity', extras: [{ key: 'fee', label: 'خدمة عملاء', dp: 0 }],
       note: 'EGP per kWh; خدمة عملاء is EGP a month. Homes: above 100 kWh the first 200 kWh are all at 1.15, and above 650 kWh the whole month is at one rate. Shops: each rate counts from the first kWh, except 601–1,000, which adds to the first 600 at 2.64',
       groups: [
         {
@@ -98,10 +105,19 @@ const TARIFFS = {
       ],
     },
     {
-      id: 'water', label: 'Water', extra: { key: 'sewage', label: 'قيمة الصرف' }, hidePrevious: true,
-      note: 'EGP per m³, before fees and taxes. قيمة الصرف is taken as 75% of the water price, the share in the 2018 decree. Water rates are as reported in the press',
+      id: 'water', label: 'Water', hidePrevious: true,
+      extras: [{ key: 'drainage', label: 'Drainage', dp: 2 }, { key: 'sustain', label: 'Sustain\u00ADability', dp: 0 }],
+      note: 'EGP per m³ before tax; sustainability is EGP a month. Homes: over 30 m³ the whole month is at 5.00. Commercial and industrial: the whole month is at the rate of its bracket, and sustainability goes by meter size, from 20 (½ inch) to 250 (8 inch). From the Holding Company bill calculator',
       groups: [
-        { label: 'Household', unit: 'm³', items: [water('0–10', 2.00), water('11–20', 3.00), water('21–30', 4.00), water('Over 30', 4.50)] },
+        {
+          label: 'Household', unit: 'm³',
+          items: [
+            homeWater('0–10', 2.00, 5), homeWater('11–15', 2.95, 7), homeWater('16–20', 4.00, 9),
+            homeWater('21–30', 4.75, 12), homeWater('Over 30', 5.00, 15),
+          ],
+        },
+        { label: 'Commercial', unit: 'm³', items: workWater() },
+        { label: 'Industrial', unit: 'm³', items: workWater() },
       ],
     },
     {

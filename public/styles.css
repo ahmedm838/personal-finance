@@ -514,6 +514,10 @@ th .sort:hover { color: var(--accent); }
 .prices-grid { align-items: start; }
 .prices-grid .panel { margin-bottom: 0; }
 .price-table td:first-child .ro { white-space: normal; }
+.price-table.wide th { padding-left: 5px; padding-right: 5px; letter-spacing: 0; font-size: 11px; }
+.price-table.wide td .ro { padding-left: 5px; padding-right: 5px; }
+.price-table.wide td:first-child .ro { padding-left: 10px; }
+.price-table.wide td:last-child .ro { padding-right: 10px; }
 .price-note { margin: 0; padding: 10px 16px 12px; border-top: 1px solid var(--line); }
 
 .chg { font-size: 12px; color: var(--muted); }

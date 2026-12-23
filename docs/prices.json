@@ -439,10 +439,13 @@
       {
         "id": "electricity",
         "label": "Electricity",
-        "extra": {
-          "key": "fee",
-          "label": "خدمة عملاء"
-        },
+        "extras": [
+          {
+            "key": "fee",
+            "label": "خدمة عملاء",
+            "dp": 0
+          }
+        ],
         "note": "EGP per kWh; خدمة عملاء is EGP a month. Homes: above 100 kWh the first 200 kWh are all at 1.15, and above 650 kWh the whole month is at one rate. Shops: each rate counts from the first kWh, except 601–1,000, which adds to the first 600 at 2.64",
         "groups": [
           {
@@ -566,12 +569,20 @@
       {
         "id": "water",
         "label": "Water",
-        "extra": {
-          "key": "sewage",
-          "label": "قيمة الصرف"
-        },
         "hidePrevious": true,
-        "note": "EGP per m³, before fees and taxes. قيمة الصرف is taken as 75% of the water price, the share in the 2018 decree. Water rates are as reported in the press",
+        "extras": [
+          {
+            "key": "drainage",
+            "label": "Drainage",
+            "dp": 2
+          },
+          {
+            "key": "sustain",
+            "label": "Sustain­ability",
+            "dp": 0
+          }
+        ],
+        "note": "EGP per m³ before tax; sustainability is EGP a month. Homes: over 30 m³ the whole month is at 5.00. Commercial and industrial: the whole month is at the rate of its bracket, and sustainability goes by meter size, from 20 (½ inch) to 250 (8 inch). From the Holding Company bill calculator",
         "groups": [
           {
             "label": "Household",
@@ -580,22 +591,98 @@
               {
                 "label": "0–10",
                 "price": 2,
-                "sewage": 1.5
+                "drainage": 1.6,
+                "sustain": 5
               },
               {
-                "label": "11–20",
-                "price": 3,
-                "sewage": 2.25
+                "label": "11–15",
+                "price": 2.95,
+                "drainage": 2.36,
+                "sustain": 7
+              },
+              {
+                "label": "16–20",
+                "price": 4,
+                "drainage": 3.2,
+                "sustain": 9
               },
               {
                 "label": "21–30",
-                "price": 4,
-                "sewage": 3
+                "price": 4.75,
+                "drainage": 3.8,
+                "sustain": 12
               },
               {
                 "label": "Over 30",
-                "price": 4.5,
-                "sewage": 3.375
+                "price": 5,
+                "drainage": 4,
+                "sustain": 15
+              }
+            ]
+          },
+          {
+            "label": "Commercial",
+            "unit": "m³",
+            "items": [
+              {
+                "label": "0–50",
+                "price": 6.5,
+                "drainage": 4.8,
+                "sustain": [
+                  20,
+                  250
+                ]
+              },
+              {
+                "label": "51–100",
+                "price": 7,
+                "drainage": 4.8,
+                "sustain": [
+                  20,
+                  250
+                ]
+              },
+              {
+                "label": "Over 100",
+                "price": 8,
+                "drainage": 4.8,
+                "sustain": [
+                  20,
+                  250
+                ]
+              }
+            ]
+          },
+          {
+            "label": "Industrial",
+            "unit": "m³",
+            "items": [
+              {
+                "label": "0–50",
+                "price": 6.5,
+                "drainage": 4.8,
+                "sustain": [
+                  20,
+                  250
+                ]
+              },
+              {
+                "label": "51–100",
+                "price": 7,
+                "drainage": 4.8,
+                "sustain": [
+                  20,
+                  250
+                ]
+              },
+              {
+                "label": "Over 100",
+                "price": 8,
+                "drainage": 4.8,
+                "sustain": [
+                  20,
+                  250
+                ]
               }
             ]
           }

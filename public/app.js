@@ -1002,7 +1002,7 @@ function priceTable(title, columns, rows, note) {
   const cell = (v, num) => el('td', { className: num ? 'num' : '' }, el('span', { className: 'ro' }, [].concat(v)));
   return el('section', { className: 'panel' }, [
     el('div', { className: 'panel-head' }, el('h2', { textContent: title })),
-    el('div', { className: 'grid-wrap' }, el('table', { className: 'price-table' }, [
+    el('div', { className: 'grid-wrap' }, el('table', { className: `price-table${columns.length > 3 ? ' wide' : ''}` }, [
       el('thead', {}, el('tr', {}, columns.map((c, i) => el('th', { className: i ? 'num' : '', textContent: c })))),
       el('tbody', {}, rows.map((r) => el('tr', {}, r.map((v, i) => cell(v, i > 0))))),
     ])),
@@ -1373,22 +1373,24 @@ function pricesBody() {
   // bracket; `per` is a unit that only the heading carries.
   for (const t of (v.tariffs && v.tariffs.tables) || []) {
     const money = (x, g) => (isNum(x) ? `${g.currency === 'USD' ? '$' : ''}${x.toFixed(2)}` : '');
-    const row = (label, now, was, extra) => [
-      label, now, ...(t.hidePrevious ? [] : [el('span', { className: 'muted', textContent: was })]), ...(t.extra ? [extra] : []),
+    const extras = t.extras || [];
+    const extra = (x, dp) => (Array.isArray(x) ? x.map((n) => n.toFixed(dp)).join('–') : isNum(x) ? x.toFixed(dp) : '');
+    const row = (label, now, was, more) => [
+      label, now, ...(t.hidePrevious ? [] : [el('span', { className: 'muted', textContent: was })]), ...more,
     ];
     cols.push(priceTable(
       `Egypt tariffs · ${t.label}`,
-      row('Monthly use', 'Price', 'Was', t.extra && t.extra.label).map((c) => (c && c.textContent) || c),
+      row('Monthly use', 'Price', 'Was', extras.map((x) => x.label)).map((c) => (c && c.textContent) || c),
       t.groups.flatMap((g) => [
         row([
           el('strong', { textContent: g.label }),
           el('span', { className: 'muted unit', textContent: ` / ${g.per || g.unit}${g.since ? ` · since ${g.since}` : ''}` }),
-        ], '', '', ''),
+        ], '', '', extras.map(() => '')),
         ...g.items.map((i) => row(
           g.unit && /\d$/.test(i.label) ? `${i.label} ${g.unit}` : i.label,
           money(i.price, g) || '—',
           money(i.previous, g),
-          t.extra && isNum(i[t.extra.key]) ? i[t.extra.key].toFixed(t.extra.key === 'fee' ? 0 : 2) : '',
+          extras.map((x) => extra(i[x.key], x.dp)),
         )),
       ]),
       `${t.note}. Checked ${asDate(v.tariffs.checked)}.`,
