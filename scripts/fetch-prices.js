@@ -233,7 +233,7 @@ async function fx() {
 const OIL = [
   { id: 'brent', label: 'Brent crude', unit: 'barrel', te: 'brent-crude-oil', yahoo: 'BZ=F', stooq: 'cb.f', lo: 10, hi: 400 },
   { id: 'wti', label: 'WTI crude', unit: 'barrel', te: 'crude-oil', yahoo: 'CL=F', stooq: 'cl.f', lo: 10, hi: 400 },
-  { id: 'natgas', label: 'Natural gas (Henry Hub)', unit: 'MMBtu', te: 'natural-gas', yahoo: 'NG=F', stooq: 'ng.f', lo: 0.5, hi: 50 },
+  { id: 'natgas', label: 'Natural gas (HH)', unit: 'MMBtu', te: 'natural-gas', yahoo: 'NG=F', stooq: 'ng.f', lo: 0.5, hi: 50 },
   { id: 'gold', label: 'Gold', unit: 'troy oz', te: 'gold', yahoo: 'GC=F', stooq: 'gc.f', lo: 500, hi: 20000 },
   { id: 'silver', label: 'Silver', unit: 'troy oz', te: 'silver', yahoo: 'SI=F', stooq: 'si.f', lo: 5, hi: 500 },
   { id: 'copper', label: 'Copper', unit: 'lb', te: 'copper', yahoo: 'HG=F', stooq: 'hg.f', lo: 1, hi: 30 },

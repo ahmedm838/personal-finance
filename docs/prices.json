@@ -51,7 +51,7 @@
       "source": "Trading Economics"
     },
     "natgas": {
-      "label": "Natural gas (Henry Hub)",
+      "label": "Natural gas (HH)",
       "unit": "MMBtu",
       "usd": 3.5174,
       "previous": 3.5779,
