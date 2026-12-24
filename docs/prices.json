@@ -1,14 +1,14 @@
 {
-  "fetched": "2026-12-24T09:12:30.243Z",
+  "fetched": "2026-12-24T17:24:52.949Z",
   "metals": {
     "source": "gold-api.com spot",
     "gold": {
-      "usd": 3658.1499,
-      "at": "2026-12-24T09:12:10Z"
+      "usd": 3634.2,
+      "at": "2026-12-24T17:24:40Z"
     },
     "silver": {
-      "usd": 42.7065,
-      "at": "2026-12-24T09:12:09Z"
+      "usd": 42.5955,
+      "at": "2026-12-24T17:24:40Z"
     }
   },
   "fx": {
@@ -37,57 +37,57 @@
     "brent": {
       "label": "Brent crude",
       "unit": "barrel",
-      "usd": 90.1999,
-      "previous": 90.7079,
-      "at": "2026-12-24T09:12:31.262Z",
+      "usd": 90.841,
+      "previous": 90.6959,
+      "at": "2026-12-24T17:24:53.646Z",
       "source": "Trading Economics"
     },
     "wti": {
       "label": "WTI crude",
       "unit": "barrel",
-      "usd": 80.9072,
-      "previous": 81.2403,
-      "at": "2026-12-24T09:12:31.286Z",
+      "usd": 81.1863,
+      "previous": 81.3735,
+      "at": "2026-12-24T17:24:53.665Z",
       "source": "Trading Economics"
     },
     "natgas": {
       "label": "Natural gas (HH)",
       "unit": "MMBtu",
-      "usd": 3.4222,
-      "previous": 3.5401,
-      "at": "2026-12-24T09:12:31.304Z",
+      "usd": 3.446,
+      "previous": 3.5409,
+      "at": "2026-12-24T17:24:53.695Z",
       "source": "Trading Economics"
     },
     "gold": {
       "label": "Gold",
       "unit": "troy oz",
-      "usd": 3659.81,
-      "previous": 3628.604,
-      "at": "2026-12-24T09:12:31.323Z",
+      "usd": 3634.03,
+      "previous": 3624.606,
+      "at": "2026-12-24T17:24:53.727Z",
       "source": "Trading Economics"
     },
     "silver": {
       "label": "Silver",
       "unit": "troy oz",
-      "usd": 42.702,
-      "previous": 42.1457,
-      "at": "2026-12-24T09:12:31.339Z",
+      "usd": 42.594,
+      "previous": 42.1097,
+      "at": "2026-12-24T17:24:53.758Z",
       "source": "Trading Economics"
     },
     "copper": {
       "label": "Copper",
       "unit": "lb",
-      "usd": 5.4538,
-      "previous": 5.4089,
-      "at": "2026-12-24T09:12:31.357Z",
+      "usd": 5.4554,
+      "previous": 5.411,
+      "at": "2026-12-24T17:24:53.778Z",
       "source": "Trading Economics"
     }
   },
   "crypto": {
     "source": "gold-api.com",
     "btc": {
-      "usd": 48062.2813,
-      "at": "2026-12-24T09:12:10Z"
+      "usd": 49800.2891,
+      "at": "2026-12-24T17:24:41Z"
     }
   },
   "fuel": {
