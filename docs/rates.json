@@ -1,8 +1,8 @@
 {
-  "usd": 53.8894,
-  "eur": 57.5937,
+  "usd": 53.8782,
+  "eur": 57.6656,
   "source": "Market mid-rate",
-  "rateDate": "2026-12-24",
+  "rateDate": "2026-12-25",
   "attribution": "fawazahmed0/exchange-api",
-  "fetched": "2026-12-24T14:06:38.324Z"
+  "fetched": "2026-12-25T14:04:03.319Z"
 }
