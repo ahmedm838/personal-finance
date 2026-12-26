@@ -1,14 +1,14 @@
 {
-  "fetched": "2026-12-26T02:33:09.261Z",
+  "fetched": "2026-12-26T08:58:31.286Z",
   "metals": {
     "source": "gold-api.com spot",
     "gold": {
       "usd": 3636.99,
-      "at": "2026-12-26T02:32:43Z"
+      "at": "2026-12-26T08:58:13Z"
     },
     "silver": {
       "usd": 42.622,
-      "at": "2026-12-26T02:32:42Z"
+      "at": "2026-12-26T08:58:13Z"
     }
   },
   "fx": {
@@ -39,7 +39,7 @@
       "unit": "barrel",
       "usd": 90.8,
       "previous": 90.6459,
-      "at": "2026-12-26T02:33:10.008Z",
+      "at": "2026-12-26T08:58:32.058Z",
       "source": "Trading Economics"
     },
     "wti": {
@@ -47,7 +47,7 @@
       "unit": "barrel",
       "usd": 80.93,
       "previous": 81.2877,
-      "at": "2026-12-26T02:33:10.032Z",
+      "at": "2026-12-26T08:58:32.139Z",
       "source": "Trading Economics"
     },
     "natgas": {
@@ -55,7 +55,7 @@
       "unit": "MMBtu",
       "usd": 3.444,
       "previous": 3.5428,
-      "at": "2026-12-26T02:33:10.065Z",
+      "at": "2026-12-26T08:58:32.152Z",
       "source": "Trading Economics"
     },
     "gold": {
@@ -63,7 +63,7 @@
       "unit": "troy oz",
       "usd": 3638.64,
       "previous": 3624.5044,
-      "at": "2026-12-26T02:33:10.101Z",
+      "at": "2026-12-26T08:58:32.234Z",
       "source": "Trading Economics"
     },
     "silver": {
@@ -71,7 +71,7 @@
       "unit": "troy oz",
       "usd": 42.4506,
       "previous": null,
-      "at": "2026-12-26T02:33:10.135Z",
+      "at": "2026-12-26T08:58:32.246Z",
       "source": "Trading Economics"
     },
     "copper": {
@@ -79,15 +79,15 @@
       "unit": "lb",
       "usd": 5.455,
       "previous": 5.4112,
-      "at": "2026-12-26T02:33:10.171Z",
+      "at": "2026-12-26T08:58:32.259Z",
       "source": "Trading Economics"
     }
   },
   "crypto": {
     "source": "gold-api.com",
     "btc": {
-      "usd": 50016,
-      "at": "2026-12-26T02:32:43Z"
+      "usd": 49123.5391,
+      "at": "2026-12-26T08:58:14Z"
     }
   },
   "fuel": {
