@@ -1311,14 +1311,6 @@ function pricesBody() {
       ? `From ${worldSources || 'the markets'}, as of ${stamp((v.oil.brent || {}).at)}; refreshed every two hours. Oil, gas and copper are futures; gold and silver are spot.${v.oil.stale || Object.values(v.oil).some((o) => o && o.stale) ? ' The last fetch failed for some of these, so they may be old.' : ''}`
       : 'Oil prices appear once the scheduled price fetch has run.'));
 
-  if (v.fuel) {
-    cols.push(priceTable('Fuel prices in Egypt', ['Product', 'EGP', 'Was'], v.fuel.items.map((f) => [
-      [f.label, el('span', { className: 'muted unit', textContent: ` / ${f.unit}` })],
-      isNum(f.price) ? f.price.toFixed(2) : '—',
-      el('span', { className: 'muted', textContent: isNum(f.previous) ? f.previous.toFixed(2) : '' }),
-    ]), `Official prices since ${asDate(v.fuel.effective)}. ${v.fuel.note}.`));
-  }
-
   if (v.macro && v.macro.items && v.macro.items.length) {
     const sources = [...new Set(v.macro.items.map((m) => m.source))].join(', ');
     cols.push(priceTable('Inflation & interest rates', ['Measure', 'Rate', 'Was'], v.macro.items.map((m) => [
@@ -1367,6 +1359,14 @@ function pricesBody() {
       [c.label, el('div', { className: 'muted unit', textContent: `per ${c.unit}` })],
       price(c.price),
     ]), `${v.commodities.note}. Checked ${asDate(v.commodities.checked)}.`));
+  }
+
+  if (v.fuel) {
+    cols.push(priceTable('Fuel prices in Egypt', ['Product', 'EGP', 'Was'], v.fuel.items.map((f) => [
+      [f.label, el('span', { className: 'muted unit', textContent: ` / ${f.unit}` })],
+      isNum(f.price) ? f.price.toFixed(2) : '—',
+      el('span', { className: 'muted', textContent: isNum(f.previous) ? f.previous.toFixed(2) : '' }),
+    ]), `Official prices since ${asDate(v.fuel.effective)}. ${v.fuel.note}.`));
   }
 
   // Utility tariffs come last, one table each. A group's unit follows each
