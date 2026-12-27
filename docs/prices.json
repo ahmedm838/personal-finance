@@ -1,29 +1,20 @@
 {
-  "fetched": "2026-12-27T13:10:44.914Z",
+  "fetched": "2026-12-27T13:15:37.541Z",
   "metals": {
     "source": "gold-api.com spot",
     "gold": {
       "usd": 3636.99,
-      "at": "2026-12-27T13:10:16Z"
+      "at": "2026-12-27T13:15:15Z"
     },
     "silver": {
       "usd": 42.622,
-      "at": "2026-12-27T13:10:45Z"
+      "at": "2026-12-27T13:15:15Z"
     }
   },
   "fx": {
     "source": "Market mid-rate (fawazahmed0/exchange-api)",
-    "date": "2026-12-27",
+    "date": "2026-12-26",
     "rates": {
-      "usd": 53.8745,
-      "eur": 57.7827,
-      "gbp": 68.9481,
-      "sar": 14.3665,
-      "aed": 14.6697,
-      "kwd": 172.4041,
-      "qar": 14.8007
-    },
-    "previous": {
       "usd": 53.8791,
       "eur": 57.7024,
       "gbp": 68.9843,
@@ -31,6 +22,15 @@
       "aed": 14.6709,
       "kwd": 174.344,
       "qar": 14.7825
+    },
+    "previous": {
+      "usd": 53.8782,
+      "eur": 57.6656,
+      "gbp": 68.8898,
+      "sar": 14.3675,
+      "aed": 14.6707,
+      "kwd": 172.7682,
+      "qar": 14.8017
     }
   },
   "oil": {
@@ -39,7 +39,7 @@
       "unit": "barrel",
       "usd": 90.8,
       "previous": 90.6459,
-      "at": "2026-12-27T13:10:45.620Z",
+      "at": "2026-12-27T13:15:38.293Z",
       "source": "Trading Economics"
     },
     "wti": {
@@ -47,7 +47,7 @@
       "unit": "barrel",
       "usd": 80.93,
       "previous": 81.2877,
-      "at": "2026-12-27T13:10:45.653Z",
+      "at": "2026-12-27T13:15:38.332Z",
       "source": "Trading Economics"
     },
     "natgas": {
@@ -55,7 +55,7 @@
       "unit": "MMBtu",
       "usd": 3.444,
       "previous": 3.5428,
-      "at": "2026-12-27T13:10:45.684Z",
+      "at": "2026-12-27T13:15:38.366Z",
       "source": "Trading Economics"
     },
     "gold": {
@@ -63,7 +63,7 @@
       "unit": "troy oz",
       "usd": 3638.64,
       "previous": 3624.5044,
-      "at": "2026-12-27T13:10:45.740Z",
+      "at": "2026-12-27T13:15:38.401Z",
       "source": "Trading Economics"
     },
     "silver": {
@@ -71,7 +71,7 @@
       "unit": "troy oz",
       "usd": 42.4506,
       "previous": null,
-      "at": "2026-12-27T13:10:45.796Z",
+      "at": "2026-12-27T13:15:38.437Z",
       "source": "Trading Economics"
     },
     "copper": {
@@ -79,7 +79,7 @@
       "unit": "lb",
       "usd": 5.455,
       "previous": 5.4112,
-      "at": "2026-12-27T13:10:45.852Z",
+      "at": "2026-12-27T13:15:38.451Z",
       "source": "Trading Economics"
     }
   },
@@ -147,14 +147,23 @@
         "previous": 6067.52,
         "at": "2026-12-27T12:25:00.000Z",
         "source": "Yahoo Finance"
+      },
+      {
+        "id": "egx35",
+        "country": "Egypt",
+        "label": "EGX 35-LV",
+        "value": 5654.88,
+        "previous": 5618.33,
+        "at": "2026-12-27T12:25:00.000Z",
+        "source": "Yahoo Finance"
       }
     ]
   },
   "crypto": {
     "source": "gold-api.com",
     "btc": {
-      "usd": 49812.6914,
-      "at": "2026-12-27T13:10:46Z"
+      "usd": 49823.1484,
+      "at": "2026-12-27T13:15:16Z"
     }
   },
   "fuel": {
@@ -214,7 +223,7 @@
   },
   "commodities": {
     "checked": "2026-12-27",
-    "note": "Consumer prices. Eggs to pasta are HyperOne shelf prices and meat and chicken market prices from meatmasr.com, both read every two hours and on Refresh; steel and cement are updated by hand. Prices vary by area and shop",
+    "note": "Consumer prices. Eggs, sugar and oil are HyperOne shelf prices and meat and chicken market prices from meatmasr.com, both read every two hours and on Refresh; steel and cement are updated by hand. Prices vary by area and shop",
     "items": [
       {
         "id": "rebar",
@@ -260,13 +269,6 @@
         "previous": 139.95
       },
       {
-        "id": "rice",
-        "label": "Egyptian rice (El Sa'a)",
-        "unit": "kg",
-        "price": 35.95,
-        "previous": 38.5
-      },
-      {
         "id": "sugar",
         "label": "Sugar (Al Doha)",
         "unit": "kg",
@@ -278,18 +280,6 @@
         "label": "Sunflower oil (Crystal)",
         "unit": "litre",
         "price": 123.5
-      },
-      {
-        "id": "flour",
-        "label": "Flour (Zamzam)",
-        "unit": "kg",
-        "price": 35.95
-      },
-      {
-        "id": "pasta",
-        "label": "Pasta (El Matbakh)",
-        "unit": "kg",
-        "price": 37.5
       }
     ]
   },
