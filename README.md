@@ -44,7 +44,7 @@ the US.
   `.github/workflows/prices.yml` (`npm run fetch:prices`). That file is also
   the fallback for everything else.
 - Stock indices (S&P 500, Dow Jones, Nasdaq Composite; EGX 30, EGX 70 EWI,
-  EGX 100 EWI, EGX 33 Shariah) come from Yahoo Finance in the same update.
+  EGX 100 EWI, EGX 33 Shariah, EGX 35-LV) come from Yahoo Finance in the same update.
   Mubasher gives the Egyptian previous closes, which Yahoo can get wrong, and
   stands in for those indices when Yahoo can't be read.
 - Signing in also starts that update, as the Refresh button does, when GitHub

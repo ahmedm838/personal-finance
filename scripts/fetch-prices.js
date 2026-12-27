@@ -154,24 +154,21 @@ const TARIFFS = {
 /**
  * Everyday commodity prices in Egypt. Meat and chicken are read from
  * meatmasr.com on every run (see commodities() below); the figures here are
- * the fallback when the page cannot be read. Eggs to pasta are read from their
+ * the fallback when the page cannot be read. Eggs, sugar and oil are read from their
  * product pages at HyperOne (hyperone.com.eg). Steel and cement have no page
  * that lets a script read them, so they are typed in as sold to consumers. A price may be [low, high].
  */
 const COMMODITIES = {
   checked: '2026-12-16',
-  note: 'Consumer prices. Eggs to pasta are HyperOne shelf prices and meat and chicken market prices from meatmasr.com, both read every two hours and on Refresh; steel and cement are updated by hand. Prices vary by area and shop',
+  note: 'Consumer prices. Eggs, sugar and oil are HyperOne shelf prices and meat and chicken market prices from meatmasr.com, both read every two hours and on Refresh; steel and cement are updated by hand. Prices vary by area and shop',
   items: [
     { id: 'rebar', label: 'Rebar steel (Ezz), incl. VAT', unit: 'ton', price: 43000, previous: 41321.78 },
     { id: 'cement', label: 'Grey cement, to consumer', unit: 'ton', price: 4200, previous: 4121.95 },
     { id: 'beef', label: 'Beef (kandouz), butcher', unit: 'kg', price: [413, 473] },
     { id: 'chicken', label: 'White chicken, shop', unit: 'kg', price: [85, 91] },
     { id: 'eggs', label: 'White eggs (Hyperone)', unit: 'tray of 30', price: 139.95, hyperone: { path: '30-6224001196652', sku: '6224001196652', lo: 30, hi: 600 } },
-    { id: 'rice', label: 'Egyptian rice (El Sa\'a)', unit: 'kg', price: 38.50, hyperone: { path: '1-6224001074004', sku: '6224001074004', lo: 5, hi: 300 } },
     { id: 'sugar', label: 'Sugar (Al Doha)', unit: 'kg', price: 36.95, hyperone: { path: '750-6223000660003', sku: '6223000660003', lo: 5, hi: 300 } },
     { id: 'oil', label: 'Sunflower oil (Crystal)', unit: 'litre', price: 123.50, hyperone: { path: '900-6222000506014', sku: '6222000506014', lo: 20, hi: 800 } },
-    { id: 'flour', label: 'Flour (Zamzam)', unit: 'kg', price: 35.95, hyperone: { path: '1-6224000059101', sku: '6224000059101', lo: 5, hi: 300 } },
-    { id: 'pasta', label: 'Pasta (El Matbakh)', unit: 'kg', price: 37.50, hyperone: { path: '1-6223000663738', sku: '6223000663738', lo: 5, hi: 300 } },
   ],
 };
 
@@ -424,6 +421,7 @@ const INDICES = [
   { id: 'egx70', country: 'Egypt', label: 'EGX 70 EWI', yahoo: '^EGX70EWI.CA', mubasher: 'EGX70 EWI', lo: 1000, hi: 200000 },
   { id: 'egx100', country: 'Egypt', label: 'EGX 100 EWI', yahoo: '^EGX100EWI.CA', mubasher: 'EGX100 EWI', lo: 1000, hi: 200000 },
   { id: 'egx33', country: 'Egypt', label: 'EGX 33 Shariah', yahoo: '^SHARIAH.CA', mubasher: 'SHARIAH', lo: 500, hi: 100000 },
+  { id: 'egx35', country: 'Egypt', label: 'EGX 35-LV', yahoo: '^EGX35-LV.CA', mubasher: 'EGX35-LV', lo: 500, hi: 100000 },
 ];
 
 /** An Egyptian index from the JSON embedded in Mubasher's market page. */

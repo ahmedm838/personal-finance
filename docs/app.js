@@ -1317,16 +1317,14 @@ function pricesBody() {
 
   if (v.stocks && v.stocks.items && v.stocks.items.length) {
     const { items } = v.stocks;
-    const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
     cols.push(priceTable('Stock markets', ['Index', 'Points', 'Day'], items.map((i) => [
       [
         el('strong', { textContent: `${i.country} · ` }),
         i.label,
-        el('span', { className: 'muted unit', textContent: ` · ${day(i.at)}` }),
       ],
       isNum(i.value) ? i.value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—',
       dayMove(i.value, i.previous),
-    ]), `From ${[...new Set(items.map((i) => i.source))].join(', ')}; refreshed every two hours, at sign-in and on Refresh. The date is each index's last trading day, and Day is the move from the close before it. EGX 70 and 100 are equal-weighted.${v.stocks.stale || items.some((i) => i.stale) ? ' The last fetch failed for some of these, so they may be old.' : ''}`));
+    ]), `From ${[...new Set(items.map((i) => i.source))].join(', ')}; refreshed every two hours, at sign-in and on Refresh. Points are from each market's last trading day, and Day is the move from the close before it. EGX 70 and 100 are equal-weighted; EGX 35-LV holds low-volatility shares.${v.stocks.stale || items.some((i) => i.stale) ? ' The last fetch failed for some of these, so they may be old.' : ''}`));
   }
 
   if (v.macro && v.macro.items && v.macro.items.length) {
