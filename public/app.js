@@ -824,7 +824,7 @@ function renderDepositsSummary() {
 
 /**
  * Gold, bitcoin and currencies are read straight from their sources
- * whenever the tab is open, so they are current to the minute. docs/
+ * whenever the tab is open, at most ten minutes old. docs/
  * prices.json, refreshed by a scheduled workflow, is the fallback for those
  * and the only source of oil, which no free feed serves to a browser. Pump
  * prices, inflation and policy rates are typed into scripts/fetch-prices.js
@@ -841,7 +841,7 @@ const FX_CODES = [
   ['kwd', 'Kuwaiti dinar'],
 ];
 const OUNCE = 31.1034768; // grams in a troy ounce
-const PRICE_REFRESH = 60 * 1000;
+const PRICE_REFRESH = 10 * 60 * 1000;
 
 /** EGP per gram of 24K: world spot × the dollar rate (live, else the given fallback). */
 function gold24Gram(fallbackUsd) {
@@ -1222,7 +1222,7 @@ function pricesBody() {
       className: 'muted',
       textContent: market.updating
         ? 'Updating prices from the stores and markets, about a minute…'
-        : `Checked ${stamp(new Date(market.at).toISOString())} · refreshes every minute while this tab is open`,
+        : `Checked ${stamp(new Date(market.at).toISOString())} · refreshes every 10 minutes while this tab is open`,
     }),
     el('button', {
       type: 'button',

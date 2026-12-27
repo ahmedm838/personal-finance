@@ -36,7 +36,7 @@ the US.
 
 - Gold, silver, bitcoin and currencies are read in the browser from
   gold-api.com and fawazahmed0/exchange-api each time the tab is open, and
-  every minute after. Gram prices are world spot × the market dollar rate,
+  every ten minutes after. Gram prices are world spot × the market dollar rate,
   before workmanship and stamp, so shop prices differ a little.
 - Oil, gas, gold, silver and copper on world markets come from each
   market's page on tradingeconomics.com (Yahoo Finance, then Stooq, when a
