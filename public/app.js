@@ -914,9 +914,10 @@ function redrawPrices() {
 /**
  * The Refresh button: asks for a fresh price fetch (store shelves, meat
  * market, oil) and then reloads the live feeds. The fetch runs on GitHub, so
- * it takes a minute or so.
+ * it takes a minute or so. Signing in starts the same fetch with `atSignIn`,
+ * which says nothing when this browser has no GitHub connection to run it.
  */
-async function updatePrices() {
+async function updatePrices({ atSignIn = false } = {}) {
   if (market.updating) return;
   market.updating = true;
   redrawPrices();
@@ -925,7 +926,7 @@ async function updatePrices() {
     if (snapshot) market.snap = snapshot;
     toast('Prices updated');
   } catch (e) {
-    toast(e.message, true);
+    if (!(atSignIn && /^Connect GitHub first/.test(e.message))) toast(e.message, true);
   } finally {
     market.updating = false;
     await refreshMarket();
@@ -1613,6 +1614,9 @@ $('#login-form').addEventListener('submit', async (e) => {
   try {
     await api('POST', '/api/login', { password: $('#password').value });
     await start();
+    // Not awaited: the page is usable while GitHub fetches. Only a real
+    // sign-in does this, so reloading the page does not start another run.
+    updatePrices({ atSignIn: true });
   } catch (err) {
     $('#login-error').textContent = err.message;
   }

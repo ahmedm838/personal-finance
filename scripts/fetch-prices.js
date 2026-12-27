@@ -193,7 +193,7 @@ const MACRO = {
     { id: 'us-cpi', country: 'US', label: 'Inflation, CPI-U (y/y)', value: 3.7, previous: 3.7, period: 'Nov 2026', source: 'US Bureau of Labor Statistics', released: '2026-12-10' },
     { id: 'us-ffr', country: 'US', label: 'Fed funds target range', value: [4.00, 4.25], previous: [3.75, 4.00], period: 'since 9 Dec 2026', source: 'Federal Reserve', released: '2026-12-09' },
   ],
-  note: 'CBE next meets 17 Dec 2026. US inflation "was" is September, since BLS published no annual rate for October',
+  note: 'CBE held rates on 17 Dec 2026 and next meets 28 Jan 2027. US inflation "was" is September, since BLS published no annual rate for October',
 };
 
 /**

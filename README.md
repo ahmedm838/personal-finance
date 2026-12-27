@@ -43,6 +43,8 @@ the US.
   page can't be read), published to `docs/prices.json` every two hours by
   `.github/workflows/prices.yml` (`npm run fetch:prices`). That file is also
   the fallback for everything else.
+- Signing in also starts that update, as the Refresh button does, when GitHub
+  is connected in that browser. The new prices appear about a minute later.
 - Fuel prices are set by the government, so they are typed into the `FUEL`
   block of `scripts/fetch-prices.js`. Update it when the committee moves them.
 - Electricity, water and gas tariffs (household, commercial, industrial) are typed into the `TARIFFS`
