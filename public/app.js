@@ -974,6 +974,7 @@ function marketView() {
     btc: live.btc || (s.crypto && s.crypto.btc) || null,
     fx,
     oil: s.oil || null,
+    stocks: s.stocks || null,
     fuel: s.fuel || null,
     tariffs: s.tariffs || null,
     commodities: s.commodities || null,
@@ -1296,13 +1297,15 @@ function pricesBody() {
     ['brent', 2], ['wti', 2], ['natgas', 3], ['gold', 2], ['silver', 2], ['copper', 3],
   ];
   const oilRows = v.oil
-    ? WORLD.filter(([k]) => v.oil[k]).map(([k, dp]) => {
+    ? WORLD.filter(([k]) => v.oil[k]).flatMap(([k, dp]) => {
       const o = v.oil[k];
-      return [
-        [o.label, el('span', { className: 'muted unit', textContent: ` / ${o.unit}` })],
-        usd(o.usd, dp),
+      const row = (unit, per) => [
+        [o.label, el('span', { className: 'muted unit', textContent: ` / ${unit}` })],
+        usd(isNum(o.usd) ? o.usd / per : null, dp),
         dayMove(o.usd, o.previous),
       ];
+      // Gold is quoted by the ounce; the same quote by the gram goes under it.
+      return k === 'gold' ? [row(o.unit, 1), row('gram', OUNCE)] : [row(o.unit, 1)];
     })
     : [];
   if (v.btc) oilRows.push(['Bitcoin', usd(v.btc.usd, 0), '']);
@@ -1311,6 +1314,20 @@ function pricesBody() {
     v.oil
       ? `From ${worldSources || 'the markets'}, as of ${stamp((v.oil.brent || {}).at)}; refreshed every two hours. Oil, gas and copper are futures; gold and silver are spot.${v.oil.stale || Object.values(v.oil).some((o) => o && o.stale) ? ' The last fetch failed for some of these, so they may be old.' : ''}`
       : 'Oil prices appear once the scheduled price fetch has run.'));
+
+  if (v.stocks && v.stocks.items && v.stocks.items.length) {
+    const { items } = v.stocks;
+    const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+    cols.push(priceTable('Stock markets', ['Index', 'Points', 'Day'], items.map((i) => [
+      [
+        el('strong', { textContent: `${i.country} · ` }),
+        i.label,
+        el('span', { className: 'muted unit', textContent: ` · ${day(i.at)}` }),
+      ],
+      isNum(i.value) ? i.value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—',
+      dayMove(i.value, i.previous),
+    ]), `From ${[...new Set(items.map((i) => i.source))].join(', ')}; refreshed every two hours, at sign-in and on Refresh. The date is each index's last trading day, and Day is the move from the close before it. EGX 70 and 100 are equal-weighted.${v.stocks.stale || items.some((i) => i.stale) ? ' The last fetch failed for some of these, so they may be old.' : ''}`));
+  }
 
   if (v.macro && v.macro.items && v.macro.items.length) {
     const sources = [...new Set(v.macro.items.map((m) => m.source))].join(', ');

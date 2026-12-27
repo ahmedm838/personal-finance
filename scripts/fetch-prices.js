@@ -409,6 +409,92 @@ async function oil(current = {}) {
   return out;
 }
 
+// --- Stock market indices: Yahoo Finance, Mubasher as fallback for Egypt ------
+
+/**
+ * Yahoo has every index, usually within minutes of the market. Its previous
+ * close is right for the US but can skip a session for Egypt, so there it
+ * comes from Mubasher, whose own list can run a session behind on the level.
+ */
+const INDICES = [
+  { id: 'sp500', country: 'US', label: 'S&P 500', yahoo: '^GSPC', lo: 1000, hi: 50000 },
+  { id: 'dow', country: 'US', label: 'Dow Jones', yahoo: '^DJI', lo: 5000, hi: 500000 },
+  { id: 'nasdaq', country: 'US', label: 'Nasdaq Composite', yahoo: '^IXIC', lo: 2000, hi: 200000 },
+  { id: 'egx30', country: 'Egypt', label: 'EGX 30', yahoo: '^CASE30', mubasher: 'EGX30', lo: 5000, hi: 500000 },
+  { id: 'egx70', country: 'Egypt', label: 'EGX 70 EWI', yahoo: '^EGX70EWI.CA', mubasher: 'EGX70 EWI', lo: 1000, hi: 200000 },
+  { id: 'egx100', country: 'Egypt', label: 'EGX 100 EWI', yahoo: '^EGX100EWI.CA', mubasher: 'EGX100 EWI', lo: 1000, hi: 200000 },
+  { id: 'egx33', country: 'Egypt', label: 'EGX 33 Shariah', yahoo: '^SHARIAH.CA', mubasher: 'SHARIAH', lo: 500, hi: 100000 },
+];
+
+/** An Egyptian index from the JSON embedded in Mubasher's market page. */
+function fromMubasher(i, html) {
+  const at = html.indexOf(`{"code":"${i.mubasher}","displayCode"`);
+  if (at < 0) throw new Error(`Mubasher: ${i.mubasher} not on the page`);
+  const q = JSON.parse(html.slice(at, html.indexOf('}', at) + 1));
+  return {
+    value: round(plausible(q.value, i.lo, i.hi, i.label), 2),
+    previous: Number.isFinite(q.previousClose) ? round(q.previousClose, 2) : null,
+    // The page gives the day only; noon UTC keeps it that day in Cairo.
+    at: new Date(`${q.priceDate}T12:00:00Z`).toISOString(),
+    source: 'Mubasher',
+  };
+}
+
+/** Whether any Egyptian trading weekday (Sunday to Thursday) lies between two days. */
+function sessionBetween(from, to) {
+  const d = new Date(`${from}T00:00:00Z`);
+  for (d.setUTCDate(d.getUTCDate() + 1); d.toISOString().slice(0, 10) < to; d.setUTCDate(d.getUTCDate() + 1)) {
+    if (d.getUTCDay() < 5) return true;
+  }
+  return false;
+}
+
+/**
+ * The close before an Egyptian quote's session: Mubasher's previous close when
+ * it shows the same day, its level when it shows the session before. With
+ * neither, what an earlier run found for the same day, or nothing: a blank
+ * move is better than a wrong one.
+ */
+function egyptPrevious(day, egx, prior) {
+  const seen = egx && egx.at.slice(0, 10);
+  if (seen === day && egx.previous !== null) return egx.previous;
+  if (seen && seen < day && !sessionBetween(seen, day)) return egx.value;
+  return prior && prior.at.slice(0, 10) === day ? prior.previous : null;
+}
+
+async function stocks(current) {
+  const last = new Map(((current && current.items) || []).map((i) => [i.id, i]));
+  let page = '';
+  try { page = await getText('https://english.mubasher.info/markets/EGX'); } catch (e) { console.warn(`  stocks: ${e.message}`); }
+
+  const items = [];
+  let read = 0;
+  for (const i of INDICES) {
+    const prior = last.get(i.id);
+    let quote = null;
+    let egx = null;
+    if (i.mubasher && page) {
+      try { egx = fromMubasher(i, page); } catch (e) { console.warn(`  ${i.label}: ${e.message}`); }
+    }
+    try {
+      const { usd, previous, at, source } = await fromYahoo(i);
+      const before = i.mubasher ? egyptPrevious(at.slice(0, 10), egx, prior) : previous;
+      quote = { value: round(usd, 2), previous: before === null ? null : round(before, 2), at, source };
+    } catch (e) {
+      console.warn(`  ${i.label}: ${e.message}`);
+      // Never step back to an older session than the one already published.
+      if (egx && !(prior && prior.at.slice(0, 10) > egx.at.slice(0, 10))) quote = egx;
+    }
+    if (quote) {
+      items.push({ id: i.id, country: i.country, label: i.label, ...quote });
+      read += 1;
+    } else if (prior) items.push({ ...prior, stale: true });
+  }
+  if (!read) throw new Error('no index from any source');
+  console.log(`  stocks: ${read} of ${INDICES.length} indices read`);
+  return { items };
+}
+
 // --- Price history for the trend charts --------------------------------------
 
 /**
@@ -666,7 +752,7 @@ async function main() {
   let current = {};
   try { current = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch { /* first run */ }
 
-  const sections = { metals, fx, oil: () => oil(current.oil), crypto };
+  const sections = { metals, fx, oil: () => oil(current.oil), stocks: () => stocks(current.stocks), crypto };
   const next = { fetched: new Date().toISOString() };
   let ok = 0;
 
