@@ -1,14 +1,14 @@
 {
-  "fetched": "2026-12-27T12:52:27.368Z",
+  "fetched": "2026-12-27T13:04:06.021Z",
   "metals": {
     "source": "gold-api.com spot",
     "gold": {
       "usd": 3636.99,
-      "at": "2026-12-27T12:52:16Z"
+      "at": "2026-12-27T13:03:45Z"
     },
     "silver": {
       "usd": 42.622,
-      "at": "2026-12-27T12:52:15Z"
+      "at": "2026-12-27T13:03:45Z"
     }
   },
   "fx": {
@@ -39,7 +39,7 @@
       "unit": "barrel",
       "usd": 90.8,
       "previous": 90.6459,
-      "at": "2026-12-27T12:52:28.485Z",
+      "at": "2026-12-27T13:04:06.896Z",
       "source": "Trading Economics"
     },
     "wti": {
@@ -47,7 +47,7 @@
       "unit": "barrel",
       "usd": 80.93,
       "previous": 81.2877,
-      "at": "2026-12-27T12:52:28.504Z",
+      "at": "2026-12-27T13:04:06.909Z",
       "source": "Trading Economics"
     },
     "natgas": {
@@ -55,7 +55,7 @@
       "unit": "MMBtu",
       "usd": 3.444,
       "previous": 3.5428,
-      "at": "2026-12-27T12:52:28.524Z",
+      "at": "2026-12-27T13:04:06.920Z",
       "source": "Trading Economics"
     },
     "gold": {
@@ -63,7 +63,7 @@
       "unit": "troy oz",
       "usd": 3638.64,
       "previous": 3624.5044,
-      "at": "2026-12-27T12:52:28.543Z",
+      "at": "2026-12-27T13:04:06.935Z",
       "source": "Trading Economics"
     },
     "silver": {
@@ -71,7 +71,7 @@
       "unit": "troy oz",
       "usd": 42.4506,
       "previous": null,
-      "at": "2026-12-27T12:52:28.562Z",
+      "at": "2026-12-27T13:04:06.950Z",
       "source": "Trading Economics"
     },
     "copper": {
@@ -79,15 +79,82 @@
       "unit": "lb",
       "usd": 5.455,
       "previous": 5.4112,
-      "at": "2026-12-27T12:52:28.582Z",
+      "at": "2026-12-27T13:04:06.966Z",
       "source": "Trading Economics"
     }
+  },
+  "stocks": {
+    "items": [
+      {
+        "id": "sp500",
+        "country": "US",
+        "label": "S&P 500",
+        "value": 7430.93,
+        "previous": 7378.44,
+        "at": "2026-12-24T18:41:06.000Z",
+        "source": "Yahoo Finance"
+      },
+      {
+        "id": "dow",
+        "country": "US",
+        "label": "Dow Jones",
+        "value": 50539.15,
+        "previous": 50106.5,
+        "at": "2026-12-24T18:50:51.000Z",
+        "source": "Yahoo Finance"
+      },
+      {
+        "id": "nasdaq",
+        "country": "US",
+        "label": "Nasdaq Composite",
+        "value": 25187.15,
+        "previous": 25028.96,
+        "at": "2026-12-24T19:15:59.000Z",
+        "source": "Yahoo Finance"
+      },
+      {
+        "id": "egx30",
+        "country": "Egypt",
+        "label": "EGX 30",
+        "value": 50716.6,
+        "previous": null,
+        "at": "2026-12-27T12:25:00.000Z",
+        "source": "Yahoo Finance"
+      },
+      {
+        "id": "egx70",
+        "country": "Egypt",
+        "label": "EGX 70 EWI",
+        "value": 16717.4,
+        "previous": null,
+        "at": "2026-12-27T12:25:00.000Z",
+        "source": "Yahoo Finance"
+      },
+      {
+        "id": "egx100",
+        "country": "Egypt",
+        "label": "EGX 100 EWI",
+        "value": 22357.8,
+        "previous": null,
+        "at": "2026-12-27T12:25:00.000Z",
+        "source": "Yahoo Finance"
+      },
+      {
+        "id": "egx33",
+        "country": "Egypt",
+        "label": "EGX 33 Shariah",
+        "value": 6094,
+        "previous": null,
+        "at": "2026-12-27T12:25:00.000Z",
+        "source": "Yahoo Finance"
+      }
+    ]
   },
   "crypto": {
     "source": "gold-api.com",
     "btc": {
-      "usd": 49794.8789,
-      "at": "2026-12-27T12:52:16Z"
+      "usd": 49781.9219,
+      "at": "2026-12-27T13:03:46Z"
     }
   },
   "fuel": {
