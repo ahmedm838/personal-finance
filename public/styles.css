@@ -525,14 +525,8 @@ th .sort:hover { color: var(--accent); }
 .chg.down { color: var(--neg); }
 .price-table .unit { font-size: 12px; }
 
-@media (max-width: 640px) {
-  #prices-host .cards { grid-template-columns: 1fr 1fr; gap: 10px; }
-  #prices-host .card .v { font-size: 17px; }
-}
+/* Live Prices trend arrows and charts ---------------------------- */
 
-/* Live Prices headline cards: direction and trend ---------------------------- */
-
-.trend-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .trend-btn {
   flex: none;
   display: inline-grid;
@@ -547,7 +541,8 @@ th .sort:hover { color: var(--accent); }
   cursor: pointer;
 }
 .trend-btn:hover, .trend-btn:focus-visible { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
-.chg-line { margin-top: 4px; font-size: 12px; min-height: 18px; }
+.price-table .trend-btn { margin: -4px 0; }
+.price-table .ro:has(> .trend-btn) { display: flex; justify-content: flex-end; }
 .chg { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .chg.up { color: var(--pos); }
 .chg.down { color: var(--neg); }
