@@ -43,6 +43,8 @@ the US.
   page can't be read), published to `docs/prices.json` every two hours by
   `.github/workflows/prices.yml` (`npm run fetch:prices`). That file is also
   the fallback for everything else.
+- The arrow at the end of each gold, silver and currency row opens its trend
+  chart, from the daily closes in `docs/history.json`.
 - Stock indices (S&P 500, Dow Jones, Nasdaq Composite; EGX 30, EGX 70 EWI,
   EGX 100 EWI, EGX 33 Shariah, EGX 35-LV) come from Yahoo Finance in the same update.
   Mubasher gives the Egyptian previous closes, which Yahoo can get wrong, and

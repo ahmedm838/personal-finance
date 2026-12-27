@@ -521,15 +521,16 @@ async function stocks(current) {
 // --- Price history for the trend charts --------------------------------------
 
 /**
- * docs/history.json holds one closing figure a day for the six headline cards
- * on Live Prices, so each card can show which way it moved and a trend chart.
- * The page works out 21K and 18K from 24K, so four series cover the six cards.
+ * docs/history.json holds one closing figure a day for the trend charts behind
+ * the arrows in the gold & silver and exchange rate tables on Live Prices. The
+ * page works out the other karats from 24K, the other silver finenesses from
+ * 999, and EUR/USD from the two pound rates. Brent is recorded too.
  *
  * Each run writes today's point from the same figures as prices.json, so the
  * last point of each day is that day's close as the page saw it. Past days are
  * kept as they were. When a series is short, or the workflow paused for a few
- * days, the gaps are filled from Yahoo Finance daily closes (gold futures,
- * USD/EGP, EUR/USD, Brent futures) — close to, but not exactly, the spot and
+ * days, the gaps are filled from Yahoo Finance daily closes (gold, silver and
+ * Brent futures, and each currency against the dollar) — close to, but not exactly, the spot and
  * mid-rate figures the page shows.
  */
 const HISTORY = path.join(__dirname, '..', 'docs', 'history.json');
@@ -565,32 +566,57 @@ function joinDaily(a, b, fn) {
   return out;
 }
 
-/** Yahoo's daily closes for each history series, as Map(date → value). */
+/**
+ * Units per dollar of the currencies fixed to it. Yahoo's old closes for these
+ * have false jumps of 4–5%, so their past days are worked out from the peg.
+ */
+const DOLLAR_PEGS = { sar: 3.75, aed: 3.6725, qar: 3.64 };
+
+const HISTORY_SERIES = ['gold24', 'silver', ...FX_CODES, 'brent'];
+
+/**
+ * Yahoo's daily closes for each history series, as Map(date → value). A symbol
+ * that cannot be read leaves only its own series out.
+ */
 async function historyBackfill() {
-  const [gold, usdEgp, eurUsd, brent] = await Promise.all(['GC=F', 'EGP=X', 'EURUSD=X', 'BZ=F'].map((s) => yahooDaily(s)));
-  return {
-    gold24: joinDaily(gold, usdEgp, (oz, fx) => round((oz / OUNCE_G) * fx, 2)),
-    usd: new Map([...usdEgp].map(([d, v]) => [d, round(v, 4)])),
-    eur: joinDaily(eurUsd, usdEgp, (e, u) => round(e * u, 4)),
-    brent: new Map([...brent].map(([d, v]) => [d, round(v, 3)])),
+  const usdEgp = await yahooDaily('EGP=X');
+  const metal = (oz, fx) => round((oz / OUNCE_G) * fx, 2);
+  const times = (perUnit, fx) => round(perUnit * fx, 4); // quoted as dollars per unit
+  const over = (perDollar, fx) => round(fx / perDollar, 4); // quoted as units per dollar
+  const from = {
+    gold24: ['GC=F', metal], silver: ['SI=F', metal],
+    eur: ['EURUSD=X', times], gbp: ['GBPUSD=X', times],
+    kwd: ['KWD=X', over],
   };
+  const out = { usd: new Map([...usdEgp].map(([d, v]) => [d, round(v, 4)])) };
+  for (const [k, peg] of Object.entries(DOLLAR_PEGS)) {
+    out[k] = new Map([...usdEgp].map(([d, v]) => [d, over(peg, v)]));
+  }
+  await Promise.all(Object.entries(from).map(async ([k, [symbol, fn]]) => {
+    try { out[k] = joinDaily(await yahooDaily(symbol), usdEgp, fn); } catch (e) { console.warn(`  history: ${e.message}`); }
+  }));
+  try {
+    out.brent = new Map([...await yahooDaily('BZ=F')].map(([d, v]) => [d, round(v, 3)]));
+  } catch (e) { console.warn(`  history: ${e.message}`); }
+  return out;
 }
 
 async function history(next) {
   let current = {};
   try { current = JSON.parse(fs.readFileSync(HISTORY, 'utf8')); } catch { /* first run */ }
   const series = {};
-  for (const k of ['gold24', 'usd', 'eur', 'brent']) {
+  for (const k of HISTORY_SERIES) {
     series[k] = new Map(((current.series || {})[k] || []).map(([d, v]) => [d, v]));
   }
 
   // Today's points, from this run's own figures.
   const fxRates = next.fx && !next.fx.stale && next.fx.rates;
   const gold = next.metals && !next.metals.stale && next.metals.gold;
+  const silver = next.metals && !next.metals.stale && next.metals.silver;
   const brent = next.oil && !next.oil.stale && next.oil.brent;
   if (fxRates) {
-    series.usd.set(next.fx.date, fxRates.usd);
-    series.eur.set(next.fx.date, fxRates.eur);
+    for (const c of FX_CODES) series[c].set(next.fx.date, fxRates[c]);
+    if (silver) series.silver.set(dayOf(silver.at), round((silver.usd / OUNCE_G) * fxRates.usd, 2));
     if (gold) series.gold24.set(dayOf(gold.at), round((gold.usd / OUNCE_G) * fxRates.usd, 2));
   }
   if (brent) series.brent.set(dayOf(brent.at), brent.usd);
@@ -610,7 +636,7 @@ async function history(next) {
     try {
       const back = await historyBackfill();
       for (const k of Object.keys(series)) {
-        for (const [d, v] of back[k]) if (!series[k].has(d)) series[k].set(d, v);
+        for (const [d, v] of back[k] || []) if (!series[k].has(d)) series[k].set(d, v);
       }
       source = 'Daily figures recorded by the price fetch; earlier days from Yahoo Finance closes';
     } catch (e) {

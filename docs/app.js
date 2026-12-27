@@ -1012,34 +1012,30 @@ function priceTable(title, columns, rows, note) {
   ]);
 }
 
-// --- Headline cards: direction and trend ----------------------------------
+// --- Trend charts, opened from the arrows in the price tables ---------------
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
+/** A stored daily series. EUR/USD is worked out from the two pound rates. */
+function storedSeries(name) {
+  const all = (market.history && market.history.series) || {};
+  if (name !== 'eurusd') return all[name] || [];
+  const usdBy = new Map(all.usd || []);
+  return (all.eur || []).filter(([d]) => usdBy.get(d) > 0).map(([d, v]) => [d, v / usdBy.get(d)]);
+}
+
 /**
- * A card's daily series: the history file's closes × scale (21K is 24K ×
+ * A row's daily series: the history file's closes × scale (21K is 24K ×
  * 21/24), with today's live figure as the last point.
  */
-function cardSeries(c) {
-  const raw = (market.history && market.history.series && market.history.series[c.series]) || [];
-  const pts = raw.map(([d, val]) => [d, val * c.scale]).filter(([, val]) => isNum(val));
+function trendSeries(c) {
+  const pts = storedSeries(c.series).map(([d, val]) => [d, val * c.scale]).filter(([, val]) => isNum(val));
   if (isNum(c.now)) {
     const at = c.date || todayIso();
     while (pts.length && pts[pts.length - 1][0] >= at) pts.pop();
     pts.push([at, c.now]);
   }
   return pts;
-}
-
-/** The figure a card's arrow compares with: the feed's own previous close, else the last day before today in the history. */
-function cardPrevious(c) {
-  if (isNum(c.previous)) return c.previous;
-  const at = c.date || todayIso();
-  const raw = (market.history && market.history.series && market.history.series[c.series]) || [];
-  for (let i = raw.length - 1; i >= 0; i -= 1) {
-    if (raw[i][0] < at && isNum(raw[i][1])) return raw[i][1] * c.scale;
-  }
-  return null;
 }
 
 /** ▲ +0.52% (+12.30) in green, ▼ in red, ▬ when unchanged. */
@@ -1059,15 +1055,12 @@ function changeBadge(now, before, fmt, suffix = '') {
 
 const TREND_ICON = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 12.5 6 8l3 3 5.5-6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 4.5h4v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-function trendCard(c) {
+/** The arrow at the end of a table row that opens its chart. */
+function trendButton(c) {
   const btn = el('button', { type: 'button', className: 'trend-btn', title: `Show the ${c.label} trend`, onclick: () => openTrend(c) });
   btn.setAttribute('aria-label', `Show the ${c.label} trend`);
   btn.innerHTML = TREND_ICON;
-  return el('div', { className: 'card trend-card' }, [
-    el('div', { className: 'trend-head' }, [el('div', { className: 'k', textContent: c.label }), btn]),
-    el('div', { className: 'v', textContent: c.fmt(c.now) }),
-    el('div', { className: 'chg-line' }, changeBadge(c.now, cardPrevious(c), c.plain)),
-  ]);
+  return btn;
 }
 
 const TREND_PERIODS = [['1W', 7], ['1M', 30], ['3M', 91], ['6M', 182], ['1Y', 365], ['2Y', 730], ['5Y', 1826]];
@@ -1160,8 +1153,8 @@ function openTrend(c) {
   const tabs = el('div', { className: 'trend-periods', role: 'tablist' });
 
   const draw = () => {
-    // Re-read the card so the chart ends on the latest live figure.
-    const all = cardSeries(c);
+    // Re-read the series so the chart ends on the latest live figure.
+    const all = trendSeries(c);
     const days = TREND_PERIODS.find(([p]) => p === trendPeriod)[1];
     const from = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
     const pts = all.filter(([d]) => d >= from);
@@ -1214,7 +1207,6 @@ function pricesBody() {
   const ounceUsd = v.gold ? v.gold.usd : null;
   const gram24 = isNum(ounceUsd) && isNum(usdEgp) ? (ounceUsd / OUNCE) * usdEgp : null;
   const karat = (k) => (isNum(gram24) ? gram24 * (k / 24) : null);
-  const brent = v.oil && v.oil.brent;
 
   const out = [];
 
@@ -1234,28 +1226,15 @@ function pricesBody() {
     }),
   ]));
 
-  const fxPrev = (c) => (v.fx && v.fx.previous && isNum(v.fx.previous[c]) ? v.fx.previous[c] : null);
-  const num = (dp) => (x) => (isNum(x) ? x.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }) : '—');
-  const goldCard = (k) => ({
-    label: `Gold ${k}K / gram`, series: 'gold24', scale: k / 24, now: karat(k),
-    fmt: (x) => egp(x), plain: num(0), axis: num(0),
-  });
-  const fxCard = (c, label) => ({
-    label, series: c, scale: 1, now: v.fx && v.fx.rates ? v.fx.rates[c] : null, date: v.fx ? v.fx.date : null,
-    previous: fxPrev(c), fmt: (x) => egp(x, 2), plain: num(2), axis: num(2),
-  });
-  out.push(el('div', { className: 'cards' }, [
-    goldCard(24),
-    goldCard(21),
-    goldCard(18),
-    fxCard('usd', 'US dollar'),
-    fxCard('eur', 'Euro'),
-    {
-      label: 'Brent crude', series: 'brent', scale: 1, now: brent ? brent.usd : null,
-      date: brent && brent.at ? String(brent.at).slice(0, 10) : null, previous: brent ? brent.previous : null,
-      fmt: (x) => usd(x), plain: (x) => usd(x), axis: (x) => usd(x, Number.isInteger(x) ? 0 : 1),
-    },
-  ].map(trendCard)));
+  // Each gold, silver and currency row ends with an arrow to its trend chart.
+  const num = (lo, hi = lo) => (x) => (isNum(x) ? x.toLocaleString('en-US', { minimumFractionDigits: lo, maximumFractionDigits: hi }) : '—');
+  const metalRow = (label, series, scale, now, dp) => [label, egp(now, dp), trendButton({
+    label, series, scale, now, fmt: (x) => egp(x, dp), plain: num(dp), axis: num(0, dp),
+  })];
+  const fxRow = (label, series, now, dp, unit = ' EGP') => [label, num(dp)(now), trendButton({
+    label, series, scale: 1, now, date: v.fx ? v.fx.date : null,
+    fmt: (x) => (isNum(x) ? `${num(dp)(x)}${unit}` : '—'), plain: num(dp), axis: num(2, 4),
+  })];
 
   const cols = [];
 
@@ -1264,25 +1243,17 @@ function pricesBody() {
   const silverGram = isNum(silverOz) && isNum(usdEgp) ? (silverOz / OUNCE) * usdEgp : null;
   const silverOf = (fine) => (isNum(silverGram) ? silverGram * (fine / 1000) : null);
 
-  cols.push(priceTable('Gold & silver prices', ['Item', 'Price'], [
-    ['24K — per gram', egp(karat(24))],
-    ['22K — per gram', egp(karat(22))],
-    ['21K — per gram', egp(karat(21))],
-    ['18K — per gram', egp(karat(18))],
-    ['Gold pound (8 g of 21K)', egp(isNum(karat(21)) ? karat(21) * 8 : null)],
-    ['Silver 999 — per gram', egp(silverOf(999), 2)],
-    ['Silver 925 — per gram', egp(silverOf(925), 2)],
-    ['Silver 800 — per gram', egp(silverOf(800), 2)],
+  cols.push(priceTable('Gold & silver prices', ['Item', 'Price', 'Trend'], [
+    ...[24, 22, 21, 18].map((k) => metalRow(`${k}K — per gram`, 'gold24', k / 24, karat(k), 0)),
+    metalRow('Gold pound (8 g of 21K)', 'gold24', (21 / 24) * 8, isNum(karat(21)) ? karat(21) * 8 : null, 0),
+    ...[999, 925, 800].map((f) => metalRow(`Silver ${f} — per gram`, 'silver', f / 1000, silverOf(f), 2)),
   ], v.gold
     ? `World spot × the market dollar rate, before workmanship and stamp, so shop prices run a little different. Gold spot as of ${stamp(v.gold.at)}${v.silver ? `, silver ${stamp(v.silver.at)}` : ''}.`
     : 'Gold price unavailable right now.'));
 
-  cols.push(priceTable('Exchange rates', ['Currency', 'EGP'], [
-    ...FX_CODES.map(([c, name]) => {
-      const now = v.fx && v.fx.rates ? v.fx.rates[c] : null;
-      return [`${name} (${c.toUpperCase()})`, egp(now, c === 'kwd' ? 2 : 4).replace(' EGP', '')];
-    }),
-    ['EUR / USD', v.fx && v.fx.rates ? (v.fx.rates.eur / v.fx.rates.usd).toFixed(4) : '—'],
+  cols.push(priceTable('Exchange rates', ['Currency', 'EGP', 'Trend'], [
+    ...FX_CODES.map(([c, name]) => fxRow(`${name} (${c.toUpperCase()})`, c, v.fx && v.fx.rates ? v.fx.rates[c] : null, c === 'kwd' ? 2 : 4)),
+    fxRow('EUR / USD', 'eurusd', v.fx && v.fx.rates ? v.fx.rates.eur / v.fx.rates.usd : null, 4, ''),
   ], v.fx
     ? `${v.fx.source}, ${asDate(v.fx.date)}. Bank buy and sell prices sit either side of this.`
     : 'Exchange rates unavailable right now.'));
