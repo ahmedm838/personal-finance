@@ -440,6 +440,32 @@ function fromMubasher(i, html) {
   };
 }
 
+/**
+ * Mubasher now and then serves its page without the figures in it. The same
+ * list is on several of its pages, so the next one is tried, then all again.
+ */
+const MUBASHER_PAGES = [
+  'https://english.mubasher.info/markets/EGX',
+  'https://www.mubasher.info/markets/EGX',
+  'https://english.mubasher.info/markets/EGX/indices/SHARIAH',
+  'https://english.mubasher.info/markets/EGX/indices/EGX70%20EWI',
+];
+
+async function mubasherPage() {
+  const wanted = INDICES.filter((i) => i.mubasher);
+  for (let tries = 0; tries < 2; tries += 1) {
+    if (tries) await new Promise((r) => setTimeout(r, 5000));
+    for (const url of MUBASHER_PAGES) {
+      try {
+        const html = await getText(url);
+        if (wanted.every((i) => html.includes(`{"code":"${i.mubasher}","displayCode"`))) return html;
+        console.warn(`  stocks: no index list on ${url}`);
+      } catch (e) { console.warn(`  stocks: ${e.message}`); }
+    }
+  }
+  return '';
+}
+
 /** Whether any Egyptian trading weekday (Sunday to Thursday) lies between two days. */
 function sessionBetween(from, to) {
   const d = new Date(`${from}T00:00:00Z`);
@@ -464,8 +490,7 @@ function egyptPrevious(day, egx, prior) {
 
 async function stocks(current) {
   const last = new Map(((current && current.items) || []).map((i) => [i.id, i]));
-  let page = '';
-  try { page = await getText('https://english.mubasher.info/markets/EGX'); } catch (e) { console.warn(`  stocks: ${e.message}`); }
+  const page = await mubasherPage();
 
   const items = [];
   let read = 0;
