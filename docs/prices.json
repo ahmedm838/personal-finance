@@ -1,14 +1,14 @@
 {
-  "fetched": "2026-12-27T09:17:35.754Z",
+  "fetched": "2026-12-27T12:30:16.768Z",
   "metals": {
     "source": "gold-api.com spot",
     "gold": {
       "usd": 3636.99,
-      "at": "2026-12-27T09:17:15Z"
+      "at": "2026-12-27T12:30:15Z"
     },
     "silver": {
       "usd": 42.622,
-      "at": "2026-12-27T09:17:14Z"
+      "at": "2026-12-27T12:30:15Z"
     }
   },
   "fx": {
@@ -39,7 +39,7 @@
       "unit": "barrel",
       "usd": 90.8,
       "previous": 90.6459,
-      "at": "2026-12-27T09:17:36.051Z",
+      "at": "2026-12-27T12:30:17.713Z",
       "source": "Trading Economics"
     },
     "wti": {
@@ -47,7 +47,7 @@
       "unit": "barrel",
       "usd": 80.93,
       "previous": 81.2877,
-      "at": "2026-12-27T09:17:36.065Z",
+      "at": "2026-12-27T12:30:17.743Z",
       "source": "Trading Economics"
     },
     "natgas": {
@@ -55,7 +55,7 @@
       "unit": "MMBtu",
       "usd": 3.444,
       "previous": 3.5428,
-      "at": "2026-12-27T09:17:36.079Z",
+      "at": "2026-12-27T12:30:17.762Z",
       "source": "Trading Economics"
     },
     "gold": {
@@ -63,7 +63,7 @@
       "unit": "troy oz",
       "usd": 3638.64,
       "previous": 3624.5044,
-      "at": "2026-12-27T09:17:36.107Z",
+      "at": "2026-12-27T12:30:17.780Z",
       "source": "Trading Economics"
     },
     "silver": {
@@ -71,7 +71,7 @@
       "unit": "troy oz",
       "usd": 42.4506,
       "previous": null,
-      "at": "2026-12-27T09:17:36.120Z",
+      "at": "2026-12-27T12:30:17.811Z",
       "source": "Trading Economics"
     },
     "copper": {
@@ -79,15 +79,15 @@
       "unit": "lb",
       "usd": 5.455,
       "previous": 5.4112,
-      "at": "2026-12-27T09:17:36.213Z",
+      "at": "2026-12-27T12:30:17.853Z",
       "source": "Trading Economics"
     }
   },
   "crypto": {
     "source": "gold-api.com",
     "btc": {
-      "usd": 49825.2813,
-      "at": "2026-12-27T09:17:16Z"
+      "usd": 49726.5117,
+      "at": "2026-12-27T12:30:16Z"
     }
   },
   "fuel": {
@@ -285,7 +285,7 @@
         "released": "2026-12-09"
       }
     ],
-    "note": "CBE next meets 17 Dec 2026. US inflation \"was\" is September, since BLS published no annual rate for October"
+    "note": "CBE held rates on 17 Dec 2026 and next meets 28 Jan 2027. US inflation \"was\" is September, since BLS published no annual rate for October"
   },
   "deposits": {
     "checked": "2026-12-16",
