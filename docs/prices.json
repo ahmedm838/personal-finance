@@ -1,20 +1,29 @@
 {
-  "fetched": "2026-12-30T10:30:41.056Z",
+  "fetched": "2026-12-30T12:09:58.330Z",
   "metals": {
     "source": "gold-api.com spot",
     "gold": {
-      "usd": 3548.02,
-      "at": "2026-12-30T10:30:25Z"
+      "usd": 3537.3999,
+      "at": "2026-12-30T12:09:55Z"
     },
     "silver": {
-      "usd": 41.0385,
-      "at": "2026-12-30T10:30:24Z"
+      "usd": 40.8445,
+      "at": "2026-12-30T12:09:54Z"
     }
   },
   "fx": {
     "source": "Market mid-rate (fawazahmed0/exchange-api)",
-    "date": "2026-12-29",
+    "date": "2026-12-30",
     "rates": {
+      "usd": 53.7922,
+      "eur": 57.1673,
+      "gbp": 68.4833,
+      "sar": 14.3446,
+      "aed": 14.6473,
+      "kwd": 172.5408,
+      "cny": 8.0717
+    },
+    "previous": {
       "usd": 53.8847,
       "eur": 57.4722,
       "gbp": 68.8264,
@@ -22,56 +31,47 @@
       "aed": 14.6725,
       "kwd": 172.9089,
       "cny": 8.0734
-    },
-    "previous": {
-      "usd": 53.9566,
-      "eur": 57.6343,
-      "gbp": 68.8706,
-      "sar": 14.3884,
-      "aed": 14.6921,
-      "kwd": 173.5491,
-      "cny": 8.0716
     }
   },
   "oil": {
     "brent": {
       "label": "Brent crude",
       "unit": "barrel",
-      "usd": 85.2651,
-      "previous": 87.2634,
-      "at": "2026-12-30T10:30:42.039Z",
+      "usd": 85.0993,
+      "previous": 87.174,
+      "at": "2026-12-30T12:09:59.571Z",
       "source": "Trading Economics"
     },
     "wti": {
       "label": "WTI crude",
       "unit": "barrel",
-      "usd": 77.312,
-      "previous": 78.9542,
-      "at": "2026-12-30T10:30:42.069Z",
+      "usd": 76.7552,
+      "previous": 78.8689,
+      "at": "2026-12-30T12:09:59.669Z",
       "source": "Trading Economics"
     },
     "natgas": {
       "label": "Natural gas (HH)",
       "unit": "MMBtu",
-      "usd": 2.7333,
-      "previous": 2.7673,
-      "at": "2026-12-30T10:30:42.098Z",
+      "usd": 2.7596,
+      "previous": 2.7698,
+      "at": "2026-12-30T12:09:59.758Z",
       "source": "Trading Economics"
     },
     "gold": {
       "label": "Gold",
       "unit": "troy oz",
-      "usd": 3546.37,
-      "previous": 3541.7657,
-      "at": "2026-12-30T10:30:42.131Z",
+      "usd": 3537.08,
+      "previous": 3547.3674,
+      "at": "2026-12-30T12:09:59.850Z",
       "source": "Trading Economics"
     },
     "silver": {
       "label": "Silver",
       "unit": "troy oz",
-      "usd": 41.037,
-      "previous": 41.1357,
-      "at": "2026-12-30T10:30:42.222Z",
+      "usd": 40.845,
+      "previous": 41.2076,
+      "at": "2026-12-30T12:09:59.940Z",
       "source": "Trading Economics"
     }
   },
@@ -108,36 +108,36 @@
         "id": "egx30",
         "country": "Egypt",
         "label": "EGX 30",
-        "value": 50934.9,
+        "value": 50953.4,
         "previous": 50818.3,
-        "at": "2026-12-30T10:15:27.000Z",
+        "at": "2026-12-30T11:54:53.000Z",
         "source": "Yahoo Finance"
       },
       {
         "id": "egx70",
         "country": "Egypt",
         "label": "EGX 70 EWI",
-        "value": 16947.5,
+        "value": 16954.1,
         "previous": 16794.9,
-        "at": "2026-12-30T10:15:39.000Z",
+        "at": "2026-12-30T11:54:53.000Z",
         "source": "Yahoo Finance"
       },
       {
         "id": "egx100",
         "country": "Egypt",
         "label": "EGX 100 EWI",
-        "value": 22622,
+        "value": 22630.5,
         "previous": 22459.2,
-        "at": "2026-12-30T10:15:39.000Z",
+        "at": "2026-12-30T11:54:53.000Z",
         "source": "Yahoo Finance"
       },
       {
         "id": "egx35",
         "country": "Egypt",
         "label": "EGX 35-LV",
-        "value": 5714.37,
+        "value": 5728.66,
         "previous": 5665.29,
-        "at": "2026-12-30T10:15:31.000Z",
+        "at": "2026-12-30T11:54:53.000Z",
         "source": "Yahoo Finance"
       }
     ]
@@ -145,8 +145,8 @@
   "crypto": {
     "source": "gold-api.com",
     "btc": {
-      "usd": 48624.3984,
-      "at": "2026-12-30T10:30:26Z"
+      "usd": 48733.4609,
+      "at": "2026-12-30T12:09:56Z"
     }
   },
   "fuel": {
