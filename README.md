@@ -29,8 +29,8 @@ committed back to this repo once you connect a token — see below. "Download
 
 ### Live Prices tab
 
-Gold (24K, 22K, 21K, 18K and the gold pound), the pound against USD, EUR,
-GBP, SAR, AED, QAR, KWD and CNY, Brent, WTI, natural gas, bitcoin, Egypt's pump prices,
+Gold (24K, 21K, 18K and the gold pound), the pound against USD, EUR,
+GBP, SAR, AED, KWD and CNY, Brent, WTI, natural gas, bitcoin, Egypt's pump prices,
 and, at the end, the latest inflation and policy interest rates for Egypt and
 the US.
 
@@ -38,7 +38,7 @@ the US.
   gold-api.com and fawazahmed0/exchange-api each time the tab is open, and
   every ten minutes after. Gram prices are world spot × the market dollar rate,
   before workmanship and stamp, so shop prices differ a little.
-- Oil, gas, gold, silver and copper on world markets come from each
+- Oil, gas, gold and silver on world markets come from each
   market's page on tradingeconomics.com (Yahoo Finance, then Stooq, when a
   page can't be read), published to `docs/prices.json` every two hours by
   `.github/workflows/prices.yml` (`npm run fetch:prices`). That file is also
@@ -46,7 +46,7 @@ the US.
 - The arrow at the end of each gold, silver and currency row opens its trend
   chart, from the daily closes in `docs/history.json`.
 - Stock indices (S&P 500, Dow Jones, Nasdaq Composite; EGX 30, EGX 70 EWI,
-  EGX 100 EWI, EGX 33 Shariah, EGX 35-LV) come from Yahoo Finance in the same update.
+  EGX 100 EWI, EGX 35-LV) come from Yahoo Finance in the same update.
   Yahoo can get the Egyptian previous closes wrong, so the day's move there is
   measured from the closing level an earlier update published. While Cairo
   trades, the update runs about every half hour, as far as GitHub's schedule keeps to it.

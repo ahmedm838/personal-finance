@@ -238,7 +238,7 @@ function depositsBlock(macro = MACRO) {
   return { ...DEPOSITS, items };
 }
 
-const FX_CODES = ['usd', 'eur', 'gbp', 'sar', 'aed', 'kwd', 'qar', 'cny'];
+const FX_CODES = ['usd', 'eur', 'gbp', 'sar', 'aed', 'kwd', 'cny'];
 
 async function getJson(url, init = {}) {
   const res = await fetch(url, {
@@ -344,7 +344,6 @@ const OIL = [
   { id: 'natgas', label: 'Natural gas (HH)', unit: 'MMBtu', te: 'natural-gas', yahoo: 'NG=F', stooq: 'ng.f', lo: 0.5, hi: 50 },
   { id: 'gold', label: 'Gold', unit: 'troy oz', te: 'gold', yahoo: 'GC=F', stooq: 'gc.f', lo: 500, hi: 20000 },
   { id: 'silver', label: 'Silver', unit: 'troy oz', te: 'silver', yahoo: 'SI=F', stooq: 'si.f', lo: 5, hi: 500 },
-  { id: 'copper', label: 'Copper', unit: 'lb', te: 'copper', yahoo: 'HG=F', stooq: 'hg.f', lo: 1, hi: 30 },
 ];
 
 async function fromTradingEconomics(o) {
@@ -420,7 +419,6 @@ const INDICES = [
   { id: 'egx30', country: 'Egypt', label: 'EGX 30', yahoo: '^CASE30', lo: 5000, hi: 500000 },
   { id: 'egx70', country: 'Egypt', label: 'EGX 70 EWI', yahoo: '^EGX70EWI.CA', lo: 1000, hi: 200000 },
   { id: 'egx100', country: 'Egypt', label: 'EGX 100 EWI', yahoo: '^EGX100EWI.CA', lo: 1000, hi: 200000 },
-  { id: 'egx33', country: 'Egypt', label: 'EGX 33 Shariah', yahoo: '^SHARIAH.CA', lo: 500, hi: 100000 },
   { id: 'egx35', country: 'Egypt', label: 'EGX 35-LV', yahoo: '^EGX35-LV.CA', lo: 500, hi: 100000 },
 ];
 
@@ -542,7 +540,7 @@ function joinDaily(a, b, fn) {
  * Units per dollar of the currencies fixed to it. Yahoo's old closes for these
  * have false jumps of 4–5%, so their past days are worked out from the peg.
  */
-const DOLLAR_PEGS = { sar: 3.75, aed: 3.6725, qar: 3.64 };
+const DOLLAR_PEGS = { sar: 3.75, aed: 3.6725 };
 
 const HISTORY_SERIES = ['gold24', 'silver', ...FX_CODES, 'brent'];
 

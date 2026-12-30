@@ -75,14 +75,6 @@
       "previous": 41.1357,
       "at": "2026-12-30T10:27:04.038Z",
       "source": "Trading Economics"
-    },
-    "copper": {
-      "label": "Copper",
-      "unit": "lb",
-      "usd": 5.4574,
-      "previous": 5.3836,
-      "at": "2026-12-30T10:27:04.055Z",
-      "source": "Trading Economics"
     }
   },
   "stocks": {
@@ -139,15 +131,6 @@
         "value": 22620.6,
         "previous": 22459.2,
         "at": "2026-12-30T10:12:02.000Z",
-        "source": "Yahoo Finance"
-      },
-      {
-        "id": "egx33",
-        "country": "Egypt",
-        "label": "EGX 33 Shariah",
-        "value": 6141.91,
-        "previous": 6106.9,
-        "at": "2026-12-30T10:12:01.000Z",
         "source": "Yahoo Finance"
       },
       {

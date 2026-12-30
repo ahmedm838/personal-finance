@@ -837,7 +837,7 @@ const FX_LIVE = [
 ];
 const FX_CODES = [
   ['usd', 'US dollar'], ['eur', 'Euro'], ['gbp', 'British pound'],
-  ['sar', 'Saudi riyal'], ['aed', 'UAE dirham'], ['qar', 'Qatari riyal'],
+  ['sar', 'Saudi riyal'], ['aed', 'UAE dirham'],
   ['kwd', 'Kuwaiti dinar'], ['cny', 'Chinese yuan'],
 ];
 const OUNCE = 31.1034768; // grams in a troy ounce
@@ -1239,7 +1239,7 @@ function pricesBody() {
   const silverOf = (fine) => (isNum(silverGram) ? silverGram * (fine / 1000) : null);
 
   cols.push(priceTable('Gold & silver prices', ['Item', 'Price', 'Trend'], [
-    ...[24, 22, 21, 18].map((k) => metalRow(`${k}K — per gram`, 'gold24', k / 24, karat(k), 0)),
+    ...[24, 21, 18].map((k) => metalRow(`${k}K — per gram`, 'gold24', k / 24, karat(k), 0)),
     metalRow('Gold pound (8 g of 21K)', 'gold24', (21 / 24) * 8, isNum(karat(21)) ? karat(21) * 8 : null, 0),
     ...[999, 925, 800].map((f) => metalRow(`Silver ${f} — per gram`, 'silver', f / 1000, silverOf(f), 2)),
   ], v.gold
@@ -1259,7 +1259,7 @@ function pricesBody() {
     return el('span', { className: `chg ${p > 0 ? 'up' : p < 0 ? 'down' : ''}`, textContent: `${p > 0 ? '+' : ''}${p.toFixed(2)}%` });
   };
   const WORLD = [
-    ['brent', 2], ['wti', 2], ['natgas', 3], ['gold', 2], ['silver', 2], ['copper', 3],
+    ['brent', 2], ['wti', 2], ['natgas', 3], ['gold', 2], ['silver', 2],
   ];
   const oilRows = v.oil
     ? WORLD.filter(([k]) => v.oil[k]).flatMap(([k, dp]) => {
@@ -1277,7 +1277,7 @@ function pricesBody() {
   const worldSources = v.oil ? [...new Set(WORLD.map(([k]) => v.oil[k] && v.oil[k].source).filter(Boolean))].join(', ') : '';
   cols.push(priceTable('Oil & world markets', ['Market', 'USD', 'Day'], oilRows.length ? oilRows : [['Not published yet', '—', '']],
     v.oil
-      ? `From ${worldSources || 'the markets'}, as of ${stamp((v.oil.brent || {}).at)}; refreshed every two hours. Oil, gas and copper are futures; gold and silver are spot.${v.oil.stale || Object.values(v.oil).some((o) => o && o.stale) ? ' The last fetch failed for some of these, so they may be old.' : ''}`
+      ? `From ${worldSources || 'the markets'}, as of ${stamp((v.oil.brent || {}).at)}; refreshed every two hours. Oil and gas are futures; gold and silver are spot.${v.oil.stale || Object.values(v.oil).some((o) => o && o.stale) ? ' The last fetch failed for some of these, so they may be old.' : ''}`
       : 'Oil prices appear once the scheduled price fetch has run.'));
 
   if (v.stocks && v.stocks.items && v.stocks.items.length) {
