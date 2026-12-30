@@ -238,7 +238,7 @@ function depositsBlock(macro = MACRO) {
   return { ...DEPOSITS, items };
 }
 
-const FX_CODES = ['usd', 'eur', 'gbp', 'sar', 'aed', 'kwd', 'qar'];
+const FX_CODES = ['usd', 'eur', 'gbp', 'sar', 'aed', 'kwd', 'qar', 'cny'];
 
 async function getJson(url, init = {}) {
   const res = await fetch(url, {
@@ -406,112 +406,84 @@ async function oil(current = {}) {
   return out;
 }
 
-// --- Stock market indices: Yahoo Finance, Mubasher as fallback for Egypt ------
+// --- Stock market indices: Yahoo Finance --------------------------------------
 
 /**
  * Yahoo has every index, usually within minutes of the market. Its previous
- * close is right for the US but can skip a session for Egypt, so there it
- * comes from Mubasher, whose own list can run a session behind on the level.
+ * close is right for the US but can skip a session for Egypt, so there it is
+ * the closing level an earlier run published (see egyptPrevious).
  */
 const INDICES = [
   { id: 'sp500', country: 'US', label: 'S&P 500', yahoo: '^GSPC', lo: 1000, hi: 50000 },
   { id: 'dow', country: 'US', label: 'Dow Jones', yahoo: '^DJI', lo: 5000, hi: 500000 },
   { id: 'nasdaq', country: 'US', label: 'Nasdaq Composite', yahoo: '^IXIC', lo: 2000, hi: 200000 },
-  { id: 'egx30', country: 'Egypt', label: 'EGX 30', yahoo: '^CASE30', mubasher: 'EGX30', lo: 5000, hi: 500000 },
-  { id: 'egx70', country: 'Egypt', label: 'EGX 70 EWI', yahoo: '^EGX70EWI.CA', mubasher: 'EGX70 EWI', lo: 1000, hi: 200000 },
-  { id: 'egx100', country: 'Egypt', label: 'EGX 100 EWI', yahoo: '^EGX100EWI.CA', mubasher: 'EGX100 EWI', lo: 1000, hi: 200000 },
-  { id: 'egx33', country: 'Egypt', label: 'EGX 33 Shariah', yahoo: '^SHARIAH.CA', mubasher: 'SHARIAH', lo: 500, hi: 100000 },
-  { id: 'egx35', country: 'Egypt', label: 'EGX 35-LV', yahoo: '^EGX35-LV.CA', mubasher: 'EGX35-LV', lo: 500, hi: 100000 },
+  { id: 'egx30', country: 'Egypt', label: 'EGX 30', yahoo: '^CASE30', lo: 5000, hi: 500000 },
+  { id: 'egx70', country: 'Egypt', label: 'EGX 70 EWI', yahoo: '^EGX70EWI.CA', lo: 1000, hi: 200000 },
+  { id: 'egx100', country: 'Egypt', label: 'EGX 100 EWI', yahoo: '^EGX100EWI.CA', lo: 1000, hi: 200000 },
+  { id: 'egx33', country: 'Egypt', label: 'EGX 33 Shariah', yahoo: '^SHARIAH.CA', lo: 500, hi: 100000 },
+  { id: 'egx35', country: 'Egypt', label: 'EGX 35-LV', yahoo: '^EGX35-LV.CA', lo: 500, hi: 100000 },
 ];
 
-/** An Egyptian index from the JSON embedded in Mubasher's market page. */
-function fromMubasher(i, html) {
-  const at = html.indexOf(`{"code":"${i.mubasher}","displayCode"`);
-  if (at < 0) throw new Error(`Mubasher: ${i.mubasher} not on the page`);
-  const q = JSON.parse(html.slice(at, html.indexOf('}', at) + 1));
-  return {
-    value: round(plausible(q.value, i.lo, i.hi, i.label), 2),
-    previous: Number.isFinite(q.previousClose) ? round(q.previousClose, 2) : null,
-    // The page gives the day only; noon UTC keeps it that day in Cairo.
-    at: new Date(`${q.priceDate}T12:00:00Z`).toISOString(),
-    source: 'Mubasher',
-  };
+const DAY_MS = 864e5;
+const shiftDay = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+
+/** The last Egyptian trading weekday (Sunday to Thursday) before a day. */
+function weekdayBefore(day) {
+  let d = shiftDay(day, -1);
+  while (new Date(`${d}T00:00:00Z`).getUTCDay() > 4) d = shiftDay(d, -1);
+  return d;
+}
+
+/** The clock in Cairo, summer time included, as "14:25". */
+const cairoTime = (iso) => new Date(iso).toLocaleTimeString('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' });
+
+/**
+ * The level the last run published for an Egyptian index, when it is the close
+ * of the session before `day`, else null. The quote must be from the end of
+ * its session (Yahoo's last one is stamped 14:25, the market shuts at 14:30),
+ * and no session may have been missed since: any weekday in between must have
+ * been over by the time of that run, which then makes it a holiday.
+ */
+function publishedClose(day, prior, fetched) {
+  if (!prior || prior.stale || !fetched || dayOf(prior.at) >= day || cairoTime(prior.at) < '14:20') return null;
+  const seenTo = cairoTime(fetched) >= '15:00' ? dayOf(fetched) : shiftDay(dayOf(fetched), -1);
+  const covered = seenTo > dayOf(prior.at) ? seenTo : dayOf(prior.at);
+  return covered >= weekdayBefore(day) ? prior.value : null;
 }
 
 /**
- * Mubasher now and then serves its page without the figures in it. The same
- * list is on several of its pages, so the next one is tried, then all again.
+ * The close before an Egyptian quote's session: the one an earlier run
+ * published, what a run on the same day already found, or Yahoo's own daily
+ * close when it has one for the weekday before. With none of them, nothing: a
+ * blank move is better than a wrong one.
  */
-const MUBASHER_PAGES = [
-  'https://english.mubasher.info/markets/EGX',
-  'https://www.mubasher.info/markets/EGX',
-  'https://english.mubasher.info/markets/EGX/indices/SHARIAH',
-  'https://english.mubasher.info/markets/EGX/indices/EGX70%20EWI',
-];
-
-async function mubasherPage() {
-  const wanted = INDICES.filter((i) => i.mubasher);
-  for (let tries = 0; tries < 2; tries += 1) {
-    if (tries) await new Promise((r) => setTimeout(r, 5000));
-    for (const url of MUBASHER_PAGES) {
-      try {
-        const html = await getText(url);
-        if (wanted.every((i) => html.includes(`{"code":"${i.mubasher}","displayCode"`))) return html;
-        console.warn(`  stocks: no index list on ${url}`);
-      } catch (e) { console.warn(`  stocks: ${e.message}`); }
-    }
-  }
-  return '';
+async function egyptPrevious(i, day, prior, fetched) {
+  const own = publishedClose(day, prior, fetched);
+  if (own !== null) return own;
+  if (prior && dayOf(prior.at) === day && Number.isFinite(prior.previous)) return prior.previous;
+  try {
+    const close = (await yahooDaily(i.yahoo, '3mo')).get(weekdayBefore(day));
+    if (close) return plausible(close, i.lo, i.hi, i.label);
+    console.warn(`  ${i.label}: no close for ${weekdayBefore(day)}`);
+  } catch (e) { console.warn(`  ${i.label}: previous close: ${e.message}`); }
+  return null;
 }
 
-/** Whether any Egyptian trading weekday (Sunday to Thursday) lies between two days. */
-function sessionBetween(from, to) {
-  const d = new Date(`${from}T00:00:00Z`);
-  for (d.setUTCDate(d.getUTCDate() + 1); d.toISOString().slice(0, 10) < to; d.setUTCDate(d.getUTCDate() + 1)) {
-    if (d.getUTCDay() < 5) return true;
-  }
-  return false;
-}
-
-/**
- * The close before an Egyptian quote's session: Mubasher's previous close when
- * it shows the same day, its level when it shows the session before. With
- * neither, what an earlier run found for the same day, or nothing: a blank
- * move is better than a wrong one.
- */
-function egyptPrevious(day, egx, prior) {
-  const seen = egx && egx.at.slice(0, 10);
-  if (seen === day && egx.previous !== null) return egx.previous;
-  if (seen && seen < day && !sessionBetween(seen, day)) return egx.value;
-  return prior && prior.at.slice(0, 10) === day ? prior.previous : null;
-}
-
-async function stocks(current) {
+async function stocks(current, fetched) {
   const last = new Map(((current && current.items) || []).map((i) => [i.id, i]));
-  const page = await mubasherPage();
-
   const items = [];
   let read = 0;
   for (const i of INDICES) {
     const prior = last.get(i.id);
-    let quote = null;
-    let egx = null;
-    if (i.mubasher && page) {
-      try { egx = fromMubasher(i, page); } catch (e) { console.warn(`  ${i.label}: ${e.message}`); }
-    }
     try {
       const { usd, previous, at, source } = await fromYahoo(i);
-      const before = i.mubasher ? egyptPrevious(at.slice(0, 10), egx, prior) : previous;
-      quote = { value: round(usd, 2), previous: before === null ? null : round(before, 2), at, source };
+      const before = i.country === 'Egypt' ? await egyptPrevious(i, dayOf(at), prior, fetched) : previous;
+      items.push({ id: i.id, country: i.country, label: i.label, value: round(usd, 2), previous: before === null ? null : round(before, 2), at, source });
+      read += 1;
     } catch (e) {
       console.warn(`  ${i.label}: ${e.message}`);
-      // Never step back to an older session than the one already published.
-      if (egx && !(prior && prior.at.slice(0, 10) > egx.at.slice(0, 10))) quote = egx;
+      if (prior) items.push({ ...prior, stale: true });
     }
-    if (quote) {
-      items.push({ id: i.id, country: i.country, label: i.label, ...quote });
-      read += 1;
-    } else if (prior) items.push({ ...prior, stale: true });
   }
   if (!read) throw new Error('no index from any source');
   console.log(`  stocks: ${read} of ${INDICES.length} indices read`);
@@ -523,8 +495,8 @@ async function stocks(current) {
 /**
  * docs/history.json holds one closing figure a day for the trend charts behind
  * the arrows in the gold & silver and exchange rate tables on Live Prices. The
- * page works out the other karats from 24K, the other silver finenesses from
- * 999, and EUR/USD from the two pound rates. Brent is recorded too.
+ * page works out the other karats from 24K and the other silver finenesses
+ * from 999. Brent is recorded too.
  *
  * Each run writes today's point from the same figures as prices.json, so the
  * last point of each day is that day's close as the page saw it. Past days are
@@ -586,7 +558,7 @@ async function historyBackfill() {
   const from = {
     gold24: ['GC=F', metal], silver: ['SI=F', metal],
     eur: ['EURUSD=X', times], gbp: ['GBPUSD=X', times],
-    kwd: ['KWD=X', over],
+    kwd: ['KWD=X', over], cny: ['CNY=X', over],
   };
   const out = { usd: new Map([...usdEgp].map(([d, v]) => [d, round(v, 4)])) };
   for (const [k, peg] of Object.entries(DOLLAR_PEGS)) {
@@ -801,7 +773,7 @@ async function main() {
   let current = {};
   try { current = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch { /* first run */ }
 
-  const sections = { metals, fx, oil: () => oil(current.oil), stocks: () => stocks(current.stocks), crypto };
+  const sections = { metals, fx, oil: () => oil(current.oil), stocks: () => stocks(current.stocks, current.fetched), crypto };
   const next = { fetched: new Date().toISOString() };
   let ok = 0;
 
@@ -845,4 +817,4 @@ if (require.main === module) {
   main().catch((e) => { console.error(`\n  ${e.message}\n`); process.exit(1); });
 }
 
-module.exports = { depositsBlock, history, main };
+module.exports = { depositsBlock, history, main, publishedClose, stocks };

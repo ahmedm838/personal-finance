@@ -838,7 +838,7 @@ const FX_LIVE = [
 const FX_CODES = [
   ['usd', 'US dollar'], ['eur', 'Euro'], ['gbp', 'British pound'],
   ['sar', 'Saudi riyal'], ['aed', 'UAE dirham'], ['qar', 'Qatari riyal'],
-  ['kwd', 'Kuwaiti dinar'],
+  ['kwd', 'Kuwaiti dinar'], ['cny', 'Chinese yuan'],
 ];
 const OUNCE = 31.1034768; // grams in a troy ounce
 const PRICE_REFRESH = 10 * 60 * 1000;
@@ -1016,13 +1016,8 @@ function priceTable(title, columns, rows, note) {
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
-/** A stored daily series. EUR/USD is worked out from the two pound rates. */
-function storedSeries(name) {
-  const all = (market.history && market.history.series) || {};
-  if (name !== 'eurusd') return all[name] || [];
-  const usdBy = new Map(all.usd || []);
-  return (all.eur || []).filter(([d]) => usdBy.get(d) > 0).map(([d, v]) => [d, v / usdBy.get(d)]);
-}
+/** A stored daily series. */
+const storedSeries = (name) => ((market.history && market.history.series) || {})[name] || [];
 
 /**
  * A row's daily series: the history file's closes × scale (21K is 24K ×
@@ -1231,9 +1226,9 @@ function pricesBody() {
   const metalRow = (label, series, scale, now, dp) => [label, egp(now, dp), trendButton({
     label: label.replace(' — ', ' '), series, scale, now, fmt: (x) => egp(x, dp), plain: num(dp), axis: num(0, dp),
   })];
-  const fxRow = (label, series, now, dp, unit = ' EGP') => [label, num(dp)(now), trendButton({
+  const fxRow = (label, series, now, dp) => [label, num(dp)(now), trendButton({
     label, series, scale: 1, now, date: v.fx ? v.fx.date : null,
-    fmt: (x) => (isNum(x) ? `${num(dp)(x)}${unit}` : '—'), plain: num(dp), axis: num(2, 4),
+    fmt: (x) => (isNum(x) ? `${num(dp)(x)} EGP` : '—'), plain: num(dp), axis: num(2, 4),
   })];
 
   const cols = [];
@@ -1253,7 +1248,6 @@ function pricesBody() {
 
   cols.push(priceTable('Exchange rates', ['Currency', 'EGP', 'Trend'], [
     ...FX_CODES.map(([c, name]) => fxRow(`${name} (${c.toUpperCase()})`, c, v.fx && v.fx.rates ? v.fx.rates[c] : null, c === 'kwd' ? 2 : 4)),
-    fxRow('EUR / USD', 'eurusd', v.fx && v.fx.rates ? v.fx.rates.eur / v.fx.rates.usd : null, 4, ''),
   ], v.fx
     ? `${v.fx.source}, ${asDate(v.fx.date)}. Bank buy and sell prices sit either side of this.`
     : 'Exchange rates unavailable right now.'));
@@ -1295,7 +1289,7 @@ function pricesBody() {
       ],
       isNum(i.value) ? i.value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—',
       dayMove(i.value, i.previous),
-    ]), `From ${[...new Set(items.map((i) => i.source))].join(', ')}; refreshed every two hours, at sign-in and on Refresh. Points are from each market's last trading day, and Day is the move from the close before it. EGX 70 and 100 are equal-weighted; EGX 35-LV holds low-volatility shares.${v.stocks.stale || items.some((i) => i.stale) ? ' The last fetch failed for some of these, so they may be old.' : ''}`));
+    ]), `From ${[...new Set(items.map((i) => i.source))].join(', ')}; refreshed every two hours, about every half hour while Cairo trades, at sign-in and on Refresh. Points are from each market's last trading day, and Day is the move from the close before it. EGX 70 and 100 are equal-weighted; EGX 35-LV holds low-volatility shares.${v.stocks.stale || items.some((i) => i.stale) ? ' The last fetch failed for some of these, so they may be old.' : ''}`));
   }
 
   if (v.macro && v.macro.items && v.macro.items.length) {

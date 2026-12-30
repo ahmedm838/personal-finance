@@ -30,7 +30,7 @@ committed back to this repo once you connect a token — see below. "Download
 ### Live Prices tab
 
 Gold (24K, 22K, 21K, 18K and the gold pound), the pound against USD, EUR,
-GBP, SAR, AED and KWD, Brent, WTI, natural gas, bitcoin, Egypt's pump prices,
+GBP, SAR, AED, QAR, KWD and CNY, Brent, WTI, natural gas, bitcoin, Egypt's pump prices,
 and, at the end, the latest inflation and policy interest rates for Egypt and
 the US.
 
@@ -47,8 +47,9 @@ the US.
   chart, from the daily closes in `docs/history.json`.
 - Stock indices (S&P 500, Dow Jones, Nasdaq Composite; EGX 30, EGX 70 EWI,
   EGX 100 EWI, EGX 33 Shariah, EGX 35-LV) come from Yahoo Finance in the same update.
-  Mubasher gives the Egyptian previous closes, which Yahoo can get wrong, and
-  stands in for those indices when Yahoo can't be read.
+  Yahoo can get the Egyptian previous closes wrong, so the day's move there is
+  measured from the closing level an earlier update published. While Cairo
+  trades, the update runs about every half hour, as far as GitHub's schedule keeps to it.
 - Signing in also starts that update, as the Refresh button does, when GitHub
   is connected in that browser. The new prices appear about a minute later.
 - Fuel prices are set by the government, so they are typed into the `FUEL`
