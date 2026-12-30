@@ -1,29 +1,20 @@
 {
-  "fetched": "2026-12-30T12:28:15.085Z",
+  "fetched": "2026-12-30T17:16:42.439Z",
   "metals": {
     "source": "gold-api.com spot",
     "gold": {
-      "usd": 3533.1399,
-      "at": "2026-12-30T12:27:55Z"
+      "usd": 3520.96,
+      "at": "2026-12-30T17:16:26Z"
     },
     "silver": {
-      "usd": 40.894,
-      "at": "2026-12-30T12:27:54Z"
+      "usd": 40.4605,
+      "at": "2026-12-30T17:16:25Z"
     }
   },
   "fx": {
     "source": "Market mid-rate (fawazahmed0/exchange-api)",
-    "date": "2026-12-30",
+    "date": "2026-12-29",
     "rates": {
-      "usd": 53.7922,
-      "eur": 57.1673,
-      "gbp": 68.4833,
-      "sar": 14.3446,
-      "aed": 14.6473,
-      "kwd": 172.5408,
-      "cny": 8.0717
-    },
-    "previous": {
       "usd": 53.8847,
       "eur": 57.4722,
       "gbp": 68.8264,
@@ -31,47 +22,56 @@
       "aed": 14.6725,
       "kwd": 172.9089,
       "cny": 8.0734
+    },
+    "previous": {
+      "usd": 53.9566,
+      "eur": 57.6343,
+      "gbp": 68.8706,
+      "sar": 14.3884,
+      "aed": 14.6921,
+      "kwd": 173.5491,
+      "cny": 8.0716
     }
   },
   "oil": {
     "brent": {
       "label": "Brent crude",
       "unit": "barrel",
-      "usd": 85.117,
-      "previous": 87.1475,
-      "at": "2026-12-30T12:28:15.547Z",
+      "usd": 84.8931,
+      "previous": 87.195,
+      "at": "2026-12-30T17:16:43.645Z",
       "source": "Trading Economics"
     },
     "wti": {
       "label": "WTI crude",
       "unit": "barrel",
-      "usd": 76.7805,
-      "previous": 78.9192,
-      "at": "2026-12-30T12:28:15.641Z",
+      "usd": 76.799,
+      "previous": 78.9301,
+      "at": "2026-12-30T17:16:43.668Z",
       "source": "Trading Economics"
     },
     "natgas": {
       "label": "Natural gas (HH)",
       "unit": "MMBtu",
-      "usd": 2.7626,
-      "previous": 2.7748,
-      "at": "2026-12-30T12:28:15.672Z",
+      "usd": 2.7301,
+      "previous": 2.7661,
+      "at": "2026-12-30T17:16:43.689Z",
       "source": "Trading Economics"
     },
     "gold": {
       "label": "Gold",
       "unit": "troy oz",
-      "usd": 3532.9,
-      "previous": 3542.4647,
-      "at": "2026-12-30T12:28:15.704Z",
+      "usd": 3520.97,
+      "previous": 3542.5797,
+      "at": "2026-12-30T17:16:43.709Z",
       "source": "Trading Economics"
     },
     "silver": {
       "label": "Silver",
       "unit": "troy oz",
-      "usd": 40.921,
-      "previous": 41.1929,
-      "at": "2026-12-30T12:28:15.798Z",
+      "usd": 40.465,
+      "previous": 41.1481,
+      "at": "2026-12-30T17:16:43.728Z",
       "source": "Trading Economics"
     }
   },
@@ -81,63 +81,63 @@
         "id": "sp500",
         "country": "US",
         "label": "S&P 500",
-        "value": 7393.4,
-        "previous": 7418.97,
-        "at": "2026-12-29T21:36:57.000Z",
+        "value": 7350.76,
+        "previous": 7393.4,
+        "at": "2026-12-30T17:16:42.000Z",
         "source": "Yahoo Finance"
       },
       {
         "id": "dow",
         "country": "US",
         "label": "Dow Jones",
-        "value": 50455.94,
-        "previous": 50481.9,
-        "at": "2026-12-29T21:37:02.000Z",
+        "value": 50105.63,
+        "previous": 50455.94,
+        "at": "2026-12-30T17:16:42.000Z",
         "source": "Yahoo Finance"
       },
       {
         "id": "nasdaq",
         "country": "US",
         "label": "Nasdaq Composite",
-        "value": 24936.33,
-        "previous": 25090.63,
-        "at": "2026-12-29T22:15:59.000Z",
+        "value": 24781.95,
+        "previous": 24936.33,
+        "at": "2026-12-30T17:16:39.000Z",
         "source": "Yahoo Finance"
       },
       {
         "id": "egx30",
         "country": "Egypt",
         "label": "EGX 30",
-        "value": 51023.1,
+        "value": 51034.9,
         "previous": 50818.3,
-        "at": "2026-12-30T12:13:13.000Z",
+        "at": "2026-12-30T12:25:01.000Z",
         "source": "Yahoo Finance"
       },
       {
         "id": "egx70",
         "country": "Egypt",
         "label": "EGX 70 EWI",
-        "value": 16950.6,
+        "value": 16970,
         "previous": 16794.9,
-        "at": "2026-12-30T12:13:11.000Z",
+        "at": "2026-12-30T12:25:01.000Z",
         "source": "Yahoo Finance"
       },
       {
         "id": "egx100",
         "country": "Egypt",
         "label": "EGX 100 EWI",
-        "value": 22633.4,
+        "value": 22653.3,
         "previous": 22459.2,
-        "at": "2026-12-30T12:13:13.000Z",
+        "at": "2026-12-30T12:25:01.000Z",
         "source": "Yahoo Finance"
       },
       {
         "id": "egx35",
         "country": "Egypt",
         "label": "EGX 35-LV",
-        "value": 5734.56,
+        "value": 5743.41,
         "previous": 5665.29,
-        "at": "2026-12-30T12:13:11.000Z",
+        "at": "2026-12-30T12:25:01.000Z",
         "source": "Yahoo Finance"
       }
     ]
@@ -145,8 +145,8 @@
   "crypto": {
     "source": "gold-api.com",
     "btc": {
-      "usd": 48678.2813,
-      "at": "2026-12-30T12:27:56Z"
+      "usd": 48640.1406,
+      "at": "2026-12-30T17:16:26Z"
     }
   },
   "fuel": {
