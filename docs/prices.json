@@ -1,14 +1,14 @@
 {
-  "fetched": "2026-12-31T15:14:27.032Z",
+  "fetched": "2026-12-31T18:02:08.235Z",
   "metals": {
     "source": "gold-api.com spot",
     "gold": {
-      "usd": 3591.21,
-      "at": "2026-12-31T15:13:57Z"
+      "usd": 3571.0701,
+      "at": "2026-12-31T18:01:57Z"
     },
     "silver": {
-      "usd": 42.827,
-      "at": "2026-12-31T15:14:27Z"
+      "usd": 42.2995,
+      "at": "2026-12-31T18:01:57Z"
     }
   },
   "fx": {
@@ -37,41 +37,41 @@
     "brent": {
       "label": "Brent crude",
       "unit": "barrel",
-      "usd": 89.9691,
-      "previous": 84.7885,
-      "at": "2026-12-31T15:14:27.801Z",
+      "usd": 89.5672,
+      "previous": 84.2985,
+      "at": "2026-12-31T18:02:09.223Z",
       "source": "Trading Economics"
     },
     "wti": {
       "label": "WTI crude",
       "unit": "barrel",
-      "usd": 81.4709,
-      "previous": 76.8521,
-      "at": "2026-12-31T15:14:27.817Z",
+      "usd": 80.6019,
+      "previous": 76.3565,
+      "at": "2026-12-31T18:02:09.316Z",
       "source": "Trading Economics"
     },
     "natgas": {
       "label": "Natural gas (HH)",
       "unit": "MMBtu",
-      "usd": 2.6585,
-      "previous": 2.7566,
-      "at": "2026-12-31T15:14:27.840Z",
+      "usd": 2.6826,
+      "previous": 2.748,
+      "at": "2026-12-31T18:02:09.348Z",
       "source": "Trading Economics"
     },
     "gold": {
       "label": "Gold",
       "unit": "troy oz",
-      "usd": 3591.88,
-      "previous": 3537.0556,
-      "at": "2026-12-31T15:14:27.855Z",
+      "usd": 3570.62,
+      "previous": 3520.6271,
+      "at": "2026-12-31T18:02:09.387Z",
       "source": "Trading Economics"
     },
     "silver": {
       "label": "Silver",
       "unit": "troy oz",
-      "usd": 42.952,
-      "previous": 40.6435,
-      "at": "2026-12-31T15:14:27.869Z",
+      "usd": 42.229,
+      "previous": 40.3912,
+      "at": "2026-12-31T18:02:09.419Z",
       "source": "Trading Economics"
     }
   },
@@ -81,27 +81,27 @@
         "id": "sp500",
         "country": "US",
         "label": "S&P 500",
-        "value": 7297.46,
+        "value": 7232.52,
         "previous": 7331.44,
-        "at": "2026-12-31T15:14:26.000Z",
+        "at": "2026-12-31T18:02:07.000Z",
         "source": "Yahoo Finance"
       },
       {
         "id": "dow",
         "country": "US",
         "label": "Dow Jones",
-        "value": 49692.34,
+        "value": 49319.06,
         "previous": 49962.51,
-        "at": "2026-12-31T15:14:27.000Z",
+        "at": "2026-12-31T18:02:09.000Z",
         "source": "Yahoo Finance"
       },
       {
         "id": "nasdaq",
         "country": "US",
         "label": "Nasdaq Composite",
-        "value": 24584.81,
+        "value": 24339.85,
         "previous": 24729.82,
-        "at": "2026-12-31T15:14:27.000Z",
+        "at": "2026-12-31T18:02:08.000Z",
         "source": "Yahoo Finance"
       },
       {
@@ -145,8 +145,8 @@
   "crypto": {
     "source": "gold-api.com",
     "btc": {
-      "usd": 50470.7813,
-      "at": "2026-12-31T15:13:58Z"
+      "usd": 49074.1211,
+      "at": "2026-12-31T18:01:58Z"
     }
   },
   "fuel": {
