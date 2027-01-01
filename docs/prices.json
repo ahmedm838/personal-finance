@@ -1,14 +1,14 @@
 {
-  "fetched": "2026-12-31T23:50:42.075Z",
+  "fetched": "2027-01-01T07:29:58.088Z",
   "metals": {
     "source": "gold-api.com spot",
     "gold": {
       "usd": 3577.6299,
-      "at": "2026-12-31T23:50:28Z"
+      "at": "2027-01-01T07:29:29Z"
     },
     "silver": {
       "usd": 42.2615,
-      "at": "2026-12-31T23:50:27Z"
+      "at": "2027-01-01T07:29:58Z"
     }
   },
   "fx": {
@@ -37,25 +37,25 @@
     "brent": {
       "label": "Brent crude",
       "unit": "barrel",
-      "usd": 90.1859,
-      "previous": 84.2544,
-      "at": "2026-12-31T23:50:43.025Z",
+      "usd": 90.33,
+      "previous": 84.3181,
+      "at": "2027-01-01T07:29:59.004Z",
       "source": "Trading Economics"
     },
     "wti": {
       "label": "WTI crude",
       "unit": "barrel",
-      "usd": 80.6827,
-      "previous": 76.3607,
-      "at": "2026-12-31T23:50:43.039Z",
+      "usd": 80.87,
+      "previous": 76.3573,
+      "at": "2027-01-01T07:29:59.036Z",
       "source": "Trading Economics"
     },
     "natgas": {
       "label": "Natural gas (HH)",
       "unit": "MMBtu",
-      "usd": 2.6961,
-      "previous": 2.748,
-      "at": "2026-12-31T23:50:43.052Z",
+      "usd": 2.6969,
+      "previous": 2.6891,
+      "at": "2027-01-01T07:29:59.169Z",
       "source": "Trading Economics"
     },
     "gold": {
@@ -63,15 +63,15 @@
       "unit": "troy oz",
       "usd": 3578.5,
       "previous": 3524.574,
-      "at": "2026-12-31T23:50:43.065Z",
+      "at": "2027-01-01T07:29:59.200Z",
       "source": "Trading Economics"
     },
     "silver": {
       "label": "Silver",
       "unit": "troy oz",
       "usd": 42.205,
-      "previous": 40.4417,
-      "at": "2026-12-31T23:50:43.076Z",
+      "previous": null,
+      "at": "2027-01-01T07:29:59.231Z",
       "source": "Trading Economics"
     }
   },
@@ -91,7 +91,7 @@
         "country": "US",
         "label": "Dow Jones",
         "value": 49520.78,
-        "previous": 49962.51,
+        "previous": 49962.5,
         "at": "2026-12-31T21:30:41.000Z",
         "source": "Yahoo Finance"
       },
@@ -145,8 +145,8 @@
   "crypto": {
     "source": "gold-api.com",
     "btc": {
-      "usd": 49293.7617,
-      "at": "2026-12-31T23:50:29Z"
+      "usd": 49262.3711,
+      "at": "2027-01-01T07:29:59Z"
     }
   },
   "fuel": {
@@ -205,7 +205,7 @@
     ]
   },
   "commodities": {
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "note": "Consumer prices. Eggs, sugar and oil are HyperOne shelf prices and meat and chicken market prices from meatmasr.com, both read every two hours and on Refresh; steel and cement are updated by hand. Prices vary by area and shop",
     "items": [
       {
